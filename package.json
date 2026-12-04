@@ -1,0 +1,32 @@
+{
+  "name": "cra-gap-analyzer",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "ingest": "tsx src/ingest.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sheriffdrammeh/cra-gap-analyzer.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/sheriffdrammeh/cra-gap-analyzer/issues"
+  },
+  "homepage": "https://github.com/sheriffdrammeh/cra-gap-analyzer#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
