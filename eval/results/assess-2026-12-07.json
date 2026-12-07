@@ -1,0 +1,562 @@
+{
+  "date": "2026-12-07",
+  "runAt": "2026-12-07T14:18:52.460Z",
+  "goldenSet": "data/golden-set.md",
+  "evidence": [
+    "data/evidence/securesense/README.md",
+    "data/evidence/securesense/threat-model.md"
+  ],
+  "model": "claude-sonnet-5-5",
+  "retrieval": {
+    "k": 5,
+    "rewrite": {
+      "model": "claude-haiku-5-5"
+    }
+  },
+  "metrics": {
+    "questions": 18,
+    "requirementAccuracy": 0.9444444444444444,
+    "requirementAccuracyWhenRetrieved": 1,
+    "verdictAccuracy": 0.8888888888888888,
+    "groundedQuoteShare": 1,
+    "quotes": 11,
+    "groundedQuotes": 11,
+    "confusionMatrix": {
+      "Met": {
+        "Met": 0,
+        "Partially met": 0,
+        "Not met": 1,
+        "Not applicable": 0,
+        "none": 0
+      },
+      "Partially met": {
+        "Met": 0,
+        "Partially met": 1,
+        "Not met": 0,
+        "Not applicable": 0,
+        "none": 0
+      },
+      "Not met": {
+        "Met": 0,
+        "Partially met": 1,
+        "Not met": 15,
+        "Not applicable": 0,
+        "none": 0
+      },
+      "Not applicable": {
+        "Met": 0,
+        "Partially met": 0,
+        "Not met": 0,
+        "Not applicable": 0,
+        "none": 0
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "GS-01",
+      "question": "Is data kept confidential, both in transit to AWS and stored on the device?",
+      "rewrittenQuestion": "Are data confidentiality measures in place for data in transit to Amazon Web Services and for data at rest on the device?",
+      "candidates": [
+        "Annex I, Part I (2)(e)",
+        "Annex I, Part I (2)(m)",
+        "Annex I, Part I (2)(f)",
+        "Annex I, Part I (2)(l)",
+        "Annex I, Part I (2)(g)"
+      ],
+      "expectedRequirement": "Annex I, Part I (2)(e)",
+      "acceptable": [
+        "Annex I, Part I (2)(e)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part I (2)(e)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "TLS encryption in transit and flash encryption at rest appear only as planned mitigations in the draft threat model (phases 2 and 3), and the README lists them as intended architecture while stating development is still at threat-model stage, so nothing is shown as implemented today.",
+      "evidenceFile": "threat-model.md",
+      "evidenceQuote": "| MQTT connection | Information disclosure | Someone on the same Wi-Fi listens to the traffic | TLS 1.2+ encryption on all traffic | 2 |",
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "GS-02",
+      "question": "Can vulnerabilities in the device firmware be fixed through security updates?",
+      "rewrittenQuestion": "Can vulnerabilities in the device firmware be remediated through security updates delivered over-the-air?",
+      "candidates": [
+        "Annex I, Part II (2)",
+        "Annex I, Part II (7)",
+        "Annex I, Part II (4)",
+        "Annex I, Part I (2)(c)",
+        "Annex I, Part II (8)"
+      ],
+      "expectedRequirement": "Annex I, Part I (2)(c)",
+      "acceptable": [
+        "Annex I, Part I (2)(c)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part I (2)(c)",
+      "predictedVerdict": "Partially met",
+      "correctRequirement": true,
+      "correctVerdict": false,
+      "rationale": "The README lists signed OTA updates as a security feature and the threat model shows an OTA channel via IoT Jobs, but signing/verification and anti-rollback are scheduled for phase 3, and there is no evidence of automatic updates, user notification, or opt-out/postpone options.",
+      "evidenceFile": "threat-model.md",
+      "evidenceQuote": "| OTA updates | Tampering | Attacker sends a modified firmware update | Signed OTA updates verified on the device, plus anti-rollback | 3 |",
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "GS-03",
+      "question": "Are the product's software components identified and documented in a machine-readable SBOM?",
+      "rewrittenQuestion": "Are the product's software components identified and documented in a machine-readable software bill of materials?",
+      "candidates": [
+        "Annex I, Part II (1)",
+        "Annex I, Part I (1)",
+        "Annex I, Part II (6)",
+        "Annex I, Part II (3)",
+        "Annex I, Part II (4)"
+      ],
+      "expectedRequirement": "Annex I, Part II (1)",
+      "acceptable": [
+        "Annex I, Part II (1)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part II (1)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "Neither the README nor the threat model mentions an SBOM or any documented, machine-readable inventory of software components; third-party packages appear only as a threat.",
+      "evidenceFile": null,
+      "evidenceQuote": null,
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "GS-04",
+      "question": "Are the device and the cloud protected from unauthorised access, and is possible unauthorised access reported?",
+      "rewrittenQuestion": "Are the product with digital elements and its associated remote data processing solutions protected against unauthorised access by appropriate control mechanisms, and are instances of possible unauthorised access reported to the competent authorities and the manufacturer?",
+      "candidates": [
+        "Annex I, Part I (1)",
+        "Annex I, Part I (2)(d)",
+        "Annex I, Part II (6)",
+        "Annex I, Part II (2)",
+        "Annex I, Part II (1)"
+      ],
+      "expectedRequirement": "Annex I, Part I (2)(d)",
+      "acceptable": [
+        "Annex I, Part I (2)(d)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part I (2)(d)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "The access controls (mutual TLS, per-device IoT policies, CloudTrail alerts) appear only as planned mitigations in a draft threat model, and the README says development is still in progress, so nothing is shown to be implemented and no reporting of unauthorised access exists today.",
+      "evidenceFile": "threat-model.md",
+      "evidenceQuote": "Status: draft v0 (Dec 2026). Method: STRIDE per component.",
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "GS-05",
+      "question": "Is the integrity of the firmware and the sensor data protected against unauthorised modification?",
+      "rewrittenQuestion": "Are the firmware and sensor data protected against unauthorised modification, so that their integrity is maintained?",
+      "candidates": [
+        "Annex I, Part I (2)(f)",
+        "Annex I, Part II (2)",
+        "Annex I, Part II (4)",
+        "Annex I, Part I (2)(m)",
+        "Annex I, Part II (7)"
+      ],
+      "expectedRequirement": "Annex I, Part I (2)(f)",
+      "acceptable": [
+        "Annex I, Part I (2)(f)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part I (2)(f)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "Integrity protections for firmware and sensor data (Secure Boot v2, signed OTA, TLS) appear only as planned mitigations in a draft threat model for later phases, and the status shows development is still at an early stage, so nothing is implemented today.",
+      "evidenceFile": "threat-model.md",
+      "evidenceQuote": "| ESP32 firmware | Tampering | Attacker flashes modified firmware over USB | Secure Boot v2 | 3 |",
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "GS-06",
+      "question": "Does the system keep working if a device floods it with messages?",
+      "rewrittenQuestion": "Does the product maintain its availability and continue to perform its essential functions when a connected device subjects it to a flood of messages, such as distributed denial-of-service attacks or other forms of resource exhaustion?",
+      "candidates": [
+        "Annex I, Part I (2)(h)",
+        "Annex I, Part II (2)",
+        "Annex I, Part I (2)(i)",
+        "Annex I, Part II (7)",
+        "Annex I, Part II (8)"
+      ],
+      "expectedRequirement": "Annex I, Part I (2)(h)",
+      "acceptable": [
+        "Annex I, Part I (2)(h)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part I (2)(h)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "The threat model lists rate limits, a Lambda concurrency limit and a billing alarm against message flooding only as planned (phase 2) mitigations, and the README states the project is still at development environment stage with nothing implemented.",
+      "evidenceFile": "threat-model.md",
+      "evidenceQuote": "| Lambda/DynamoDB | Denial of service | A buggy or hacked device floods the system with messages | Rate limits per device, Lambda concurrency limit, billing alarm | 2 |",
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "GS-07",
+      "question": "Is relevant activity, such as changes to policies or access to data, recorded and monitored?",
+      "rewrittenQuestion": "Are relevant security-related activities, such as changes to security policies or access to personal and other data, logged and monitored for detection of unauthorised access and anomalous behaviour?",
+      "candidates": [
+        "Annex I, Part I (2)(l)",
+        "Annex I, Part I (2)(d)",
+        "Annex I, Part I (2)(f)",
+        "Annex I, Part I (2)(e)",
+        "Annex I, Part I (2)(m)"
+      ],
+      "expectedRequirement": "Annex I, Part I (2)(l)",
+      "acceptable": [
+        "Annex I, Part I (2)(l)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part I (2)(l)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "The only recording and monitoring of activity (CloudTrail logging of policy changes) is a planned phase 4 mitigation, not implemented today, and no device-level activity logging or user opt-out is described.",
+      "evidenceFile": "threat-model.md",
+      "evidenceQuote": "| AWS account | Repudiation | Someone changes a policy and there is no record of who | CloudTrail logging of all changes, with alerts on sensitive actions | 4 |",
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "GS-08",
+      "question": "Can a user permanently and securely erase all data and settings from the device?",
+      "rewrittenQuestion": "Can a user permanently and securely erase all personal data and configuration settings from the device, so that they are irrecoverably removed from data at rest and cannot be restored through unauthorised access?",
+      "candidates": [
+        "Annex I, Part I (2)(m)",
+        "Annex I, Part I (2)(f)",
+        "Annex I, Part I (2)(e)",
+        "Annex I, Part I (2)(d)",
+        "Annex I, Part I (2)(b)"
+      ],
+      "expectedRequirement": "Annex I, Part I (2)(m)",
+      "acceptable": [
+        "Annex I, Part I (2)(m)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part I (2)(m)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "Neither document describes any implemented factory reset or secure permanent erasure of user data and settings; flash encryption is only a planned mitigation and the open questions only touch on certificate revocation.",
+      "evidenceFile": null,
+      "evidenceQuote": null,
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "GS-09",
+      "question": "Is there a published policy and a contact address for reporting vulnerabilities?",
+      "rewrittenQuestion": "Does the manufacturer of the connected product have a published coordinated vulnerability disclosure policy and a designated contact address for receiving reports of vulnerabilities?",
+      "candidates": [
+        "Annex I, Part II (6)",
+        "Annex I, Part II (5)",
+        "Annex I, Part II (4)",
+        "Annex I, Part II (7)",
+        "Annex I, Part II (2)"
+      ],
+      "expectedRequirement": "Annex I, Part II (5) and (6)",
+      "acceptable": [
+        "Annex I, Part II (5)",
+        "Annex I, Part II (6)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part II (6)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "Neither the README nor the threat model mentions a vulnerability reporting contact address or a published vulnerability disclosure policy.",
+      "evidenceFile": null,
+      "evidenceQuote": null,
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "GS-10",
+      "question": "Is the attack surface limited, including physical interfaces such as USB and debug pins?",
+      "rewrittenQuestion": "Is the attack surface of the product limited, including its physical interfaces such as universal serial bus ports and debug test access pins?",
+      "candidates": [
+        "Annex I, Part I (2)(j)",
+        "Annex I, Part II (2)",
+        "Annex I, Part I (1)",
+        "Annex I, Part II (3)",
+        "Annex I, Part I (2)(a)"
+      ],
+      "expectedRequirement": "Annex I, Part I (2)(j)",
+      "acceptable": [
+        "Annex I, Part I (2)(j)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part I (2)(j)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "The threat model identifies USB and debug pins as an attack vector but lists only planned mitigations (Secure Boot, flash encryption) in a later phase and describes no implemented measure that limits or disables physical or external interfaces.",
+      "evidenceFile": "threat-model.md",
+      "evidenceQuote": "| Someone with physical access to the device | Hardware, USB, debug pins | Read keys, swap firmware |",
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "GS-11",
+      "question": "Has the product been designed on the basis of an assessment of its cybersecurity risks?",
+      "rewrittenQuestion": "Has the product been designed and developed on the basis of a documented assessment of its cybersecurity risks, in accordance with the essential cybersecurity requirements of the Cyber Resilience Act?",
+      "candidates": [
+        "Annex I, Part I (1)",
+        "Annex I, Part II (2)",
+        "Annex I, Part II (3)",
+        "Annex I, Part II (1)",
+        "Annex I, Part I (2)(j)"
+      ],
+      "expectedRequirement": "Annex I, Part I (1)",
+      "acceptable": [
+        "Annex I, Part I (1)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Partially met",
+      "predictedCitation": "Annex I, Part I (1)",
+      "predictedVerdict": "Partially met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "A STRIDE-based threat model assesses cybersecurity risks and drives the design, but it is a draft v0 and its mitigations are only planned, so the design is not yet fully based on a completed risk assessment.",
+      "evidenceFile": "threat-model.md",
+      "evidenceQuote": "Status: draft v0 (Dec 2026). Method: STRIDE per component.",
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "GS-12",
+      "question": "Does the product process only the data it needs for its intended purpose?",
+      "rewrittenQuestion": "Does the product process only personal data and other data that is adequate, relevant and limited to what is necessary in relation to its intended purpose, in line with the data minimisation principle?",
+      "candidates": [
+        "Annex I, Part I (2)(g)",
+        "Annex I, Part I (2)(m)",
+        "Annex I, Part I (2)(i)",
+        "Annex I, Part I (2)(b)",
+        "Annex I, Part I (2)(e)"
+      ],
+      "expectedRequirement": "Annex I, Part I (2)(g)",
+      "acceptable": [
+        "Annex I, Part I (2)(g)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Met",
+      "predictedCitation": "Annex I, Part I (2)(g)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": false,
+      "rationale": "The documentation says nothing about data minimisation or limiting processed data to what is necessary for the intended purpose; it only describes sending BME680 climate measurements to AWS without addressing necessity or limits.",
+      "evidenceFile": null,
+      "evidenceQuote": null,
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "GS-13",
+      "question": "Is there an SBOM?",
+      "rewrittenQuestion": "Does the product come with a software bill of materials?",
+      "candidates": [
+        "Annex I, Part II (1)",
+        "Annex I, Part I (1)",
+        "Annex I, Part II (3)",
+        "Annex I, Part II (6)",
+        "Annex I, Part II (2)"
+      ],
+      "expectedRequirement": "Annex I, Part II (1)",
+      "acceptable": [
+        "Annex I, Part II (1)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part II (1)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "Neither the README nor the threat model mentions a software bill of materials or any documented component inventory, so nothing satisfying the SBOM requirement is implemented today.",
+      "evidenceFile": null,
+      "evidenceQuote": null,
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "GS-14",
+      "question": "What happens if someone DDoSes the backend?",
+      "rewrittenQuestion": "What happens if the backend is subjected to distributed denial-of-service attacks, and how does the product maintain availability of essential and basic functions during such an attack?",
+      "candidates": [
+        "Annex I, Part I (2)(h)",
+        "Annex I, Part II (2)",
+        "Annex I, Part II (7)",
+        "Annex I, Part II (4)",
+        "Annex I, Part II (6)"
+      ],
+      "expectedRequirement": "Annex I, Part I (2)(h)",
+      "acceptable": [
+        "Annex I, Part I (2)(h)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part I (2)(h)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "The only denial-of-service mitigations (rate limits, Lambda concurrency limit, billing alarm) are listed as planned for phase 2 and cover a flooding device, not an external DDoS on the backend, so nothing is implemented today.",
+      "evidenceFile": "threat-model.md",
+      "evidenceQuote": "| Lambda/DynamoDB | Denial of service | A buggy or hacked device floods the system with messages | Rate limits per device, Lambda concurrency limit, billing alarm | 2 |",
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "GS-15",
+      "question": "Can I factory reset the sensor?",
+      "rewrittenQuestion": "Can the connected sensor be restored to its factory default configuration by means of a reset procedure, and does doing so erase all personal data and user credentials stored on the device?",
+      "candidates": [
+        "Annex I, Part I (2)(b)",
+        "Annex I, Part I (2)(m)",
+        "Annex I, Part I (2)(f)",
+        "Annex I, Part I (2)(g)",
+        "Annex I, Part I (2)(e)"
+      ],
+      "expectedRequirement": "Annex I, Part I (2)(b)",
+      "acceptable": [
+        "Annex I, Part I (2)(b)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part I (2)(b)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "Neither the README nor the threat model mentions a factory reset or any way to restore the device to its original state, so nothing implemented today satisfies the reset requirement.",
+      "evidenceFile": null,
+      "evidenceQuote": null,
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "GS-16",
+      "question": "Do updates install automatically, and can I turn that off?",
+      "rewrittenQuestion": "Can security updates be installed automatically on the connected product, and can the user disable this automatic installation of security updates?",
+      "candidates": [
+        "Annex I, Part I (2)(c)",
+        "Annex I, Part II (7)",
+        "Annex I, Part II (2)",
+        "Annex I, Part II (8)",
+        "Annex I, Part II (4)"
+      ],
+      "expectedRequirement": "Annex I, Part I (2)(c)",
+      "acceptable": [
+        "Annex I, Part I (2)(c)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part I (2)(c)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "The documentation only lists signed OTA updates via IoT Jobs as a planned phase 3 mitigation and says nothing about automatic installation by default, an opt-out, update notifications or postponement.",
+      "evidenceFile": "threat-model.md",
+      "evidenceQuote": "| OTA updates | Tampering | Attacker sends a modified firmware update | Signed OTA updates verified on the device, plus anti-rollback | 3 |",
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "GS-17",
+      "question": "Where should a security researcher email a bug they found?",
+      "rewrittenQuestion": "Through which designated channel should a security researcher report identified vulnerabilities in a connected product to the manufacturer?",
+      "candidates": [
+        "Annex I, Part II (6)",
+        "Annex I, Part II (4)",
+        "Annex I, Part II (1)",
+        "Annex I, Part I (1)",
+        "Annex I, Part II (2)"
+      ],
+      "expectedRequirement": "Annex I, Part II (6)",
+      "acceptable": [
+        "Annex I, Part II (6)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part II (6)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "Neither the README nor the threat model provides a security contact address or any vulnerability reporting channel for researchers.",
+      "evidenceFile": null,
+      "evidenceQuote": null,
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "GS-18",
+      "question": "Could a hacked sensor be used in a botnet to attack other people's networks?",
+      "rewrittenQuestion": "Could a sensor subjected to unauthorised access be enlisted into a botnet to conduct distributed denial-of-service attacks against third-party networks?",
+      "candidates": [
+        "Annex I, Part I (2)(d)",
+        "Annex I, Part II (6)",
+        "Annex I, Part I (2)(a)",
+        "Annex I, Part I (2)(h)",
+        "Annex I, Part II (7)"
+      ],
+      "expectedRequirement": "Annex I, Part I (2)(i)",
+      "acceptable": [
+        "Annex I, Part I (2)(i)"
+      ],
+      "expectedInCandidates": false,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part I (2)(h)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": false,
+      "correctVerdict": true,
+      "rationale": "The question is about a hacked sensor being abused in a botnet to attack other networks, which maps to protection against the device being used for DoS attacks on others; the threat model names Mirai-style botnets and lists a rate-limit mitigation, but only as planned (phase 2) work, and no implemented protection is documented.",
+      "evidenceFile": "threat-model.md",
+      "evidenceQuote": "| Automated bots (e.g. Mirai-style botnets) | Scan the internet for weak or unpatched devices | Take over devices and use them in large attacks |",
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    }
+  ]
+}

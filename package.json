@@ -10,7 +10,8 @@
     "search": "tsx src/search.ts",
     "eval": "tsx src/eval-retrieval.ts",
     "eval:rerank": "tsx src/eval-retrieval.ts --rerank",
-    "eval:rewrite": "tsx src/eval-retrieval.ts --rewrite"
+    "eval:rewrite": "tsx src/eval-retrieval.ts --rewrite",
+    "eval:assess": "tsx src/eval-assess.ts"
   },
   "repository": {
     "type": "git",
