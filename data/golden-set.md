@@ -93,3 +93,51 @@ Hand-labelled answers used to evaluate the analyzer. Each entry is a question ab
 - **Expected verdict:** Met
 - **Rationale:** The device only measures indoor climate (temperature, humidity, pressure and gas) and processes no personal data.
 - **Evidence:** README.md (product description); threat-model.md, section 2, asset "Sensor data"
+
+---
+
+## Hard cases
+
+Everyday wording, acronyms and no words borrowed from the regulation, the way a real user would ask. Added after the first evaluation showed that questions phrased like the regulation make retrieval look better than it is.
+
+## GS-13
+- **Question:** Is there an SBOM?
+- **Expected requirement:** Annex I, Part II (1)
+- **Expected verdict:** Not met
+- **Rationale:** No software bill of materials exists or is mentioned.
+- **Evidence:** none – not mentioned in README.md or threat-model.md
+
+## GS-14
+- **Question:** What happens if someone DDoSes the backend?
+- **Expected requirement:** Annex I, Part I (2)(h)
+- **Expected verdict:** Not met
+- **Rationale:** Rate limits, a Lambda concurrency limit and a billing alarm are planned but not implemented.
+- **Evidence:** threat-model.md, section 4, row "Lambda/DynamoDB – Denial of service"
+
+## GS-15
+- **Question:** Can I factory reset the sensor?
+- **Expected requirement:** Annex I, Part I (2)(b)
+- **Expected verdict:** Not met
+- **Rationale:** Resetting the device to its original state is not addressed.
+- **Evidence:** none – not mentioned in README.md or threat-model.md
+
+## GS-16
+- **Question:** Do updates install automatically, and can I turn that off?
+- **Expected requirement:** Annex I, Part I (2)(c)
+- **Expected verdict:** Not met
+- **Rationale:** OTA updates are planned, but automatic installation by default and a user opt-out are not addressed.
+- **Evidence:** threat-model.md, section 4, row "OTA updates – Tampering"
+
+## GS-17
+- **Question:** Where should a security researcher email a bug they found?
+- **Expected requirement:** Annex I, Part II (6)
+- **Expected verdict:** Not met
+- **Rationale:** There is no contact address for reporting vulnerabilities.
+- **Evidence:** none – not mentioned in the repository
+
+## GS-18
+- **Question:** Could a hacked sensor be used in a botnet to attack other people's networks?
+- **Expected requirement:** Annex I, Part I (2)(i)
+- **Expected verdict:** Not met
+- **Rationale:** Botnets are listed as an attacker, but no measure limits the device's impact on other networks.
+- **Evidence:** threat-model.md, section 3, attacker "Automated bots (e.g. Mirai-style botnets)"

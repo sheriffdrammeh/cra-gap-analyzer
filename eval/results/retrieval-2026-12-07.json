@@ -1,13 +1,13 @@
 {
   "date": "2026-12-07",
-  "runAt": "2026-12-07T09:20:42.522Z",
+  "runAt": "2026-12-07T09:25:45.678Z",
   "goldenSet": "data/golden-set.md",
   "k": 5,
   "metrics": {
-    "hitAt1": 0.8333333333333334,
-    "hitAt5": 0.9166666666666666,
-    "mrr": 0.8541666666666666,
-    "questions": 12
+    "hitAt1": 0.7222222222222222,
+    "hitAt5": 0.8333333333333334,
+    "mrr": 0.75,
+    "questions": 18
   },
   "results": [
     {
@@ -404,6 +404,204 @@
         {
           "citation": "Annex I, Part II (6)",
           "similarity": 0.6131029129028712
+        }
+      ]
+    },
+    {
+      "id": "GS-13",
+      "question": "Is there an SBOM?",
+      "expected": "Annex I, Part II (1)",
+      "acceptable": [
+        "Annex I, Part II (1)"
+      ],
+      "rank": null,
+      "topSimilarity": 0.45834281792303844,
+      "topResult": "Annex I, Part I (2)(a)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(a)",
+          "similarity": 0.45834281792303844
+        },
+        {
+          "citation": "Annex I, Part I (1)",
+          "similarity": 0.44733681177968565
+        },
+        {
+          "citation": "Annex I, Part I (2)(j)",
+          "similarity": 0.4472590810634929
+        },
+        {
+          "citation": "Annex I, Part I (2)(b)",
+          "similarity": 0.43676084280016836
+        },
+        {
+          "citation": "Annex I, Part II (6)",
+          "similarity": 0.42456206396982765
+        }
+      ]
+    },
+    {
+      "id": "GS-14",
+      "question": "What happens if someone DDoSes the backend?",
+      "expected": "Annex I, Part I (2)(h)",
+      "acceptable": [
+        "Annex I, Part I (2)(h)"
+      ],
+      "rank": 4,
+      "topSimilarity": 0.5638392123792688,
+      "topResult": "Annex I, Part II (4)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.5638392123792688
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.5615953615180305
+        },
+        {
+          "citation": "Annex I, Part I (2)(f)",
+          "similarity": 0.5516143338335477
+        },
+        {
+          "citation": "Annex I, Part I (2)(h)",
+          "similarity": 0.5449844054808242
+        },
+        {
+          "citation": "Annex I, Part I (2)(m)",
+          "similarity": 0.5401795715361197
+        }
+      ]
+    },
+    {
+      "id": "GS-15",
+      "question": "Can I factory reset the sensor?",
+      "expected": "Annex I, Part I (2)(b)",
+      "acceptable": [
+        "Annex I, Part I (2)(b)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.5531462354674139,
+      "topResult": "Annex I, Part I (2)(b)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(b)",
+          "similarity": 0.5531462354674139
+        },
+        {
+          "citation": "Annex I, Part I (2)(c)",
+          "similarity": 0.49054300446856525
+        },
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.4887383387565156
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.48114857949717504
+        },
+        {
+          "citation": "Annex I, Part I (2)(a)",
+          "similarity": 0.47982006302836555
+        }
+      ]
+    },
+    {
+      "id": "GS-16",
+      "question": "Do updates install automatically, and can I turn that off?",
+      "expected": "Annex I, Part I (2)(c)",
+      "acceptable": [
+        "Annex I, Part I (2)(c)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.6433091121868704,
+      "topResult": "Annex I, Part I (2)(c)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(c)",
+          "similarity": 0.6433091121868704
+        },
+        {
+          "citation": "Annex I, Part II (7)",
+          "similarity": 0.5605285908051986
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.5164216334255985
+        },
+        {
+          "citation": "Annex I, Part II (8)",
+          "similarity": 0.5156321409173327
+        },
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.4986666289170525
+        }
+      ]
+    },
+    {
+      "id": "GS-17",
+      "question": "Where should a security researcher email a bug they found?",
+      "expected": "Annex I, Part II (6)",
+      "acceptable": [
+        "Annex I, Part II (6)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.6063460796613357,
+      "topResult": "Annex I, Part II (6)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part II (6)",
+          "similarity": 0.6063460796613357
+        },
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.58564391946144
+        },
+        {
+          "citation": "Annex I, Part II (5)",
+          "similarity": 0.5717445952081365
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.531018980826988
+        },
+        {
+          "citation": "Annex I, Part II (7)",
+          "similarity": 0.5241962046389932
+        }
+      ]
+    },
+    {
+      "id": "GS-18",
+      "question": "Could a hacked sensor be used in a botnet to attack other people's networks?",
+      "expected": "Annex I, Part I (2)(i)",
+      "acceptable": [
+        "Annex I, Part I (2)(i)"
+      ],
+      "rank": null,
+      "topSimilarity": 0.49249357164059715,
+      "topResult": "Annex I, Part II (6)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part II (6)",
+          "similarity": 0.49249357164059715
+        },
+        {
+          "citation": "Annex I, Part I (2)(j)",
+          "similarity": 0.48652362984137176
+        },
+        {
+          "citation": "Annex I, Part I (2)(e)",
+          "similarity": 0.47801277434597567
+        },
+        {
+          "citation": "Annex I, Part I (2)(l)",
+          "similarity": 0.4730927348136935
+        },
+        {
+          "citation": "Annex I, Part I (1)",
+          "similarity": 0.4723253316103655
         }
       ]
     }
