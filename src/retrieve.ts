@@ -1,9 +1,10 @@
 // Semantic retrieval over the requirements (exact scan by cosine distance),
-// optionally re-ranked by a cross-encoder.
+// optionally with the question rewritten by an LLM first and/or re-ranked by a cross-encoder.
 import type pg from 'pg';
 import { toVectorLiteral } from './db.js';
 import { embedQuery } from './embeddings.js';
 import { rerank } from './rerank.js';
+import { rewriteQuery } from './rewrite.js';
 
 /** How many candidates to fetch by embedding similarity before re-ranking. */
 export const RERANK_CANDIDATES = 10;
@@ -20,6 +21,14 @@ export interface RetrievedRequirement {
 export interface SearchOptions {
   /** Fetch the top RERANK_CANDIDATES by similarity, re-rank them and keep the top k. */
   rerank?: boolean;
+  /** Rewrite the question into CRA vocabulary with an LLM before embedding (and re-ranking). */
+  rewrite?: boolean;
+}
+
+export interface SearchResult {
+  /** The text actually embedded and re-ranked: the rewrite, or the question itself. */
+  query: string;
+  results: RetrievedRequirement[];
 }
 
 async function nearest(client: pg.Client, question: string, limit: number): Promise<RetrievedRequirement[]> {
@@ -36,18 +45,31 @@ async function nearest(client: pg.Client, question: string, limit: number): Prom
 }
 
 /**
- * Return the k requirements most relevant to the question, best first: by embedding
- * similarity, or with { rerank: true } by cross-encoder score over the similarity top 10.
+ * Return the k requirements most relevant to the question, best first, with the query used.
+ * With { rewrite: true } the question is first rewritten into CRA vocabulary; the rewrite is
+ * then used for both embedding and re-ranking. With { rerank: true } the similarity top 10
+ * is re-ordered by cross-encoder score.
  */
+export async function retrieve(
+  client: pg.Client,
+  question: string,
+  k: number,
+  options: SearchOptions = {},
+): Promise<SearchResult> {
+  const query = options.rewrite ? await rewriteQuery(question) : question;
+  if (!options.rerank) return { query, results: await nearest(client, query, k) };
+
+  const candidates = await nearest(client, query, Math.max(RERANK_CANDIDATES, k));
+  const reranked = await rerank(query, candidates);
+  return { query, results: reranked.slice(0, k) };
+}
+
+/** Like retrieve(), returning only the requirements. */
 export async function searchRequirements(
   client: pg.Client,
   question: string,
   k: number,
   options: SearchOptions = {},
 ): Promise<RetrievedRequirement[]> {
-  if (!options.rerank) return nearest(client, question, k);
-
-  const candidates = await nearest(client, question, Math.max(RERANK_CANDIDATES, k));
-  const reranked = await rerank(question, candidates);
-  return reranked.slice(0, k);
+  return (await retrieve(client, question, k, options)).results;
 }

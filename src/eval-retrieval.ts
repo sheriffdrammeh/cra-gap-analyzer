@@ -1,15 +1,18 @@
 // Retrieval evaluation against the golden set: Hit@1, Hit@5 and MRR.
 // Usage: npm run eval             (embedding similarity only)
 //        npm run eval:rerank      (similarity top 10, re-ranked by a cross-encoder)
+//        npm run eval:rewrite     (question rewritten by an LLM before embedding; add --rerank to combine)
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { connect } from './db.js';
-import { RERANK_CANDIDATES, searchRequirements } from './retrieve.js';
+import { RERANK_CANDIDATES, retrieve } from './retrieve.js';
 import { RERANK_MODEL_ID } from './rerank.js';
+import { REWRITE_MODEL_ID } from './rewrite.js';
 
 const GOLDEN_SET_PATH = 'data/golden-set.md';
 const RESULTS_DIR = 'eval/results';
 const K = 5;
 const USE_RERANK = process.argv.slice(2).includes('--rerank');
+const USE_REWRITE = process.argv.slice(2).includes('--rewrite');
 
 interface GoldenEntry {
   id: string;
@@ -23,6 +26,8 @@ interface GoldenEntry {
 interface EvalRow {
   id: string;
   question: string;
+  /** The LLM rewrite that was embedded; null when not rewriting. */
+  rewrittenQuestion: string | null;
   expected: string;
   acceptable: string[];
   /** 1-based rank of the first correct citation, or null if not in the top K. */
@@ -96,7 +101,11 @@ function printTable(rows: EvalRow[]): void {
   const line = (c: string[]) => c.map((v, i) => v.padEnd(widths[i]!)).join('  ').trimEnd();
   console.log(line(header));
   console.log(line(widths.map((w) => '-'.repeat(w))));
-  for (const c of cells) console.log(line(c));
+  cells.forEach((c, i) => {
+    console.log(line(c));
+    const rewritten = rows[i]!.rewrittenQuestion;
+    if (rewritten !== null) console.log(`${' '.repeat(widths[0]! + 2)}↳ ${rewritten}`);
+  });
 }
 
 async function main(): Promise<void> {
@@ -107,12 +116,13 @@ async function main(): Promise<void> {
   const client = await connect();
   try {
     for (const e of entries) {
-      const results = await searchRequirements(client, e.question, K, { rerank: USE_RERANK });
+      const { query, results } = await retrieve(client, e.question, K, { rerank: USE_RERANK, rewrite: USE_REWRITE });
       if (results.length === 0) throw new Error('No embeddings found: run `npm run embed` first');
       const index = results.findIndex((r) => e.acceptable.includes(r.citation));
       rows.push({
         id: e.id,
         question: e.question,
+        rewrittenQuestion: USE_REWRITE ? query : null,
         expected: e.expected,
         acceptable: e.acceptable,
         rank: index === -1 ? null : index + 1,
@@ -141,16 +151,18 @@ async function main(): Promise<void> {
   console.log(`Hit@5: ${hitAt5.toFixed(3)}`);
   console.log(`MRR:   ${mrr.toFixed(3)}`);
   console.log(`Questions: ${n}`);
+  if (USE_REWRITE) console.log(`Rewritten: questions rewritten with ${REWRITE_MODEL_ID} before embedding`);
   if (USE_RERANK) console.log(`Re-ranked: top ${RERANK_CANDIDATES} by similarity with ${RERANK_MODEL_ID}`);
 
   const date = localDate();
-  const outPath = `${RESULTS_DIR}/retrieval${USE_RERANK ? '-rerank' : ''}-${date}.json`;
+  const outPath = `${RESULTS_DIR}/retrieval${USE_REWRITE ? '-rewrite' : ''}${USE_RERANK ? '-rerank' : ''}-${date}.json`;
   await mkdir(RESULTS_DIR, { recursive: true });
   const report = {
     date,
     runAt: new Date().toISOString(),
     goldenSet: GOLDEN_SET_PATH,
     k: K,
+    rewrite: USE_REWRITE ? { model: REWRITE_MODEL_ID } : null,
     rerank: USE_RERANK ? { model: RERANK_MODEL_ID, candidates: RERANK_CANDIDATES } : null,
     metrics: { hitAt1, hitAt5, mrr, questions: n },
     results: rows,

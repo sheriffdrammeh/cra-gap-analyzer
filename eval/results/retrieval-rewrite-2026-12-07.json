@@ -1,0 +1,649 @@
+{
+  "date": "2026-12-07",
+  "runAt": "2026-12-07T12:05:05.762Z",
+  "goldenSet": "data/golden-set.md",
+  "k": 5,
+  "rewrite": {
+    "model": "claude-haiku-5-5"
+  },
+  "rerank": null,
+  "metrics": {
+    "hitAt1": 0.8333333333333334,
+    "hitAt5": 0.9444444444444444,
+    "mrr": 0.875,
+    "questions": 18
+  },
+  "results": [
+    {
+      "id": "GS-01",
+      "question": "Is data kept confidential, both in transit to AWS and stored on the device?",
+      "rewrittenQuestion": "Are data confidentiality measures in place for data in transit to Amazon Web Services and for data at rest on the device?",
+      "expected": "Annex I, Part I (2)(e)",
+      "acceptable": [
+        "Annex I, Part I (2)(e)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.7098721650281058,
+      "topRerankScore": null,
+      "topResult": "Annex I, Part I (2)(e)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(e)",
+          "similarity": 0.7098721650281058
+        },
+        {
+          "citation": "Annex I, Part I (2)(m)",
+          "similarity": 0.6417217018785631
+        },
+        {
+          "citation": "Annex I, Part I (2)(f)",
+          "similarity": 0.6244744620747408
+        },
+        {
+          "citation": "Annex I, Part I (2)(l)",
+          "similarity": 0.623036239003575
+        },
+        {
+          "citation": "Annex I, Part I (2)(g)",
+          "similarity": 0.6226131426779035
+        }
+      ]
+    },
+    {
+      "id": "GS-02",
+      "question": "Can vulnerabilities in the device firmware be fixed through security updates?",
+      "rewrittenQuestion": "Can vulnerabilities in the device firmware be remediated through security updates delivered over-the-air?",
+      "expected": "Annex I, Part I (2)(c)",
+      "acceptable": [
+        "Annex I, Part I (2)(c)"
+      ],
+      "rank": 4,
+      "topSimilarity": 0.7089802909750357,
+      "topRerankScore": null,
+      "topResult": "Annex I, Part II (2)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.7089802909750357
+        },
+        {
+          "citation": "Annex I, Part II (7)",
+          "similarity": 0.6707752557919203
+        },
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.6656343338104789
+        },
+        {
+          "citation": "Annex I, Part I (2)(c)",
+          "similarity": 0.6487987396237229
+        },
+        {
+          "citation": "Annex I, Part II (8)",
+          "similarity": 0.6348161015911378
+        }
+      ]
+    },
+    {
+      "id": "GS-03",
+      "question": "Are the product's software components identified and documented in a machine-readable SBOM?",
+      "rewrittenQuestion": "Are the product's software components identified and documented in a machine-readable software bill of materials?",
+      "expected": "Annex I, Part II (1)",
+      "acceptable": [
+        "Annex I, Part II (1)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.7830189907889236,
+      "topRerankScore": null,
+      "topResult": "Annex I, Part II (1)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part II (1)",
+          "similarity": 0.7830189907889236
+        },
+        {
+          "citation": "Annex I, Part I (1)",
+          "similarity": 0.6316407824633185
+        },
+        {
+          "citation": "Annex I, Part II (6)",
+          "similarity": 0.6168253967686316
+        },
+        {
+          "citation": "Annex I, Part II (3)",
+          "similarity": 0.5968028316489374
+        },
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.5900774177932182
+        }
+      ]
+    },
+    {
+      "id": "GS-04",
+      "question": "Are the device and the cloud protected from unauthorised access, and is possible unauthorised access reported?",
+      "rewrittenQuestion": "Are the product with digital elements and its associated remote data processing solutions protected against unauthorised access by appropriate control mechanisms, and are instances of possible unauthorised access reported to the competent authorities and the manufacturer?",
+      "expected": "Annex I, Part I (2)(d)",
+      "acceptable": [
+        "Annex I, Part I (2)(d)"
+      ],
+      "rank": 2,
+      "topSimilarity": 0.6745193988657906,
+      "topRerankScore": null,
+      "topResult": "Annex I, Part I (1)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (1)",
+          "similarity": 0.6745193988657906
+        },
+        {
+          "citation": "Annex I, Part I (2)(d)",
+          "similarity": 0.6642506918757848
+        },
+        {
+          "citation": "Annex I, Part II (6)",
+          "similarity": 0.6619950935846644
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.6615051420785701
+        },
+        {
+          "citation": "Annex I, Part II (1)",
+          "similarity": 0.6476974612494641
+        }
+      ]
+    },
+    {
+      "id": "GS-05",
+      "question": "Is the integrity of the firmware and the sensor data protected against unauthorised modification?",
+      "rewrittenQuestion": "Are the firmware and sensor data protected against unauthorised modification, so that their integrity is maintained?",
+      "expected": "Annex I, Part I (2)(f)",
+      "acceptable": [
+        "Annex I, Part I (2)(f)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.6822370290756226,
+      "topRerankScore": null,
+      "topResult": "Annex I, Part I (2)(f)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(f)",
+          "similarity": 0.6822370290756226
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.6491830929383446
+        },
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.6462582716730714
+        },
+        {
+          "citation": "Annex I, Part I (2)(m)",
+          "similarity": 0.6414909745151397
+        },
+        {
+          "citation": "Annex I, Part II (7)",
+          "similarity": 0.6414439037043979
+        }
+      ]
+    },
+    {
+      "id": "GS-06",
+      "question": "Does the system keep working if a device floods it with messages?",
+      "rewrittenQuestion": "Does the product maintain its availability and continue to perform its essential functions when a connected device subjects it to a flood of messages, such as distributed denial-of-service attacks or other forms of resource exhaustion?",
+      "expected": "Annex I, Part I (2)(h)",
+      "acceptable": [
+        "Annex I, Part I (2)(h)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.6811118557720615,
+      "topRerankScore": null,
+      "topResult": "Annex I, Part I (2)(h)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(h)",
+          "similarity": 0.6811118557720615
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.6776410139310205
+        },
+        {
+          "citation": "Annex I, Part I (2)(i)",
+          "similarity": 0.6702583435409141
+        },
+        {
+          "citation": "Annex I, Part II (7)",
+          "similarity": 0.6458493856102149
+        },
+        {
+          "citation": "Annex I, Part II (8)",
+          "similarity": 0.6379351806025491
+        }
+      ]
+    },
+    {
+      "id": "GS-07",
+      "question": "Is relevant activity, such as changes to policies or access to data, recorded and monitored?",
+      "rewrittenQuestion": "Are relevant security-related activities, such as changes to security policies or access to personal and other data, logged and monitored for detection of unauthorised access and anomalous behaviour?",
+      "expected": "Annex I, Part I (2)(l)",
+      "acceptable": [
+        "Annex I, Part I (2)(l)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.7188973566912555,
+      "topRerankScore": null,
+      "topResult": "Annex I, Part I (2)(l)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(l)",
+          "similarity": 0.7188973566912555
+        },
+        {
+          "citation": "Annex I, Part I (2)(d)",
+          "similarity": 0.654689728142928
+        },
+        {
+          "citation": "Annex I, Part I (2)(f)",
+          "similarity": 0.6170321202047256
+        },
+        {
+          "citation": "Annex I, Part I (2)(e)",
+          "similarity": 0.6167129233521188
+        },
+        {
+          "citation": "Annex I, Part I (2)(m)",
+          "similarity": 0.6033679673168638
+        }
+      ]
+    },
+    {
+      "id": "GS-08",
+      "question": "Can a user permanently and securely erase all data and settings from the device?",
+      "rewrittenQuestion": "Can a user permanently and securely erase all personal data and configuration settings from the device, so that they are irrecoverably removed from data at rest and cannot be restored through unauthorised access?",
+      "expected": "Annex I, Part I (2)(m)",
+      "acceptable": [
+        "Annex I, Part I (2)(m)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.7230910594680503,
+      "topRerankScore": null,
+      "topResult": "Annex I, Part I (2)(m)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(m)",
+          "similarity": 0.7230910594680503
+        },
+        {
+          "citation": "Annex I, Part I (2)(f)",
+          "similarity": 0.6229488771466493
+        },
+        {
+          "citation": "Annex I, Part I (2)(e)",
+          "similarity": 0.6057738426789221
+        },
+        {
+          "citation": "Annex I, Part I (2)(d)",
+          "similarity": 0.5872892491394095
+        },
+        {
+          "citation": "Annex I, Part I (2)(b)",
+          "similarity": 0.5682426935110189
+        }
+      ]
+    },
+    {
+      "id": "GS-09",
+      "question": "Is there a published policy and a contact address for reporting vulnerabilities?",
+      "rewrittenQuestion": "Does the manufacturer of the connected product have a published coordinated vulnerability disclosure policy and a designated contact address for receiving reports of vulnerabilities?",
+      "expected": "Annex I, Part II (5) and (6)",
+      "acceptable": [
+        "Annex I, Part II (5)",
+        "Annex I, Part II (6)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.705869464317125,
+      "topRerankScore": null,
+      "topResult": "Annex I, Part II (6)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part II (6)",
+          "similarity": 0.705869464317125
+        },
+        {
+          "citation": "Annex I, Part II (5)",
+          "similarity": 0.6714641055901324
+        },
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.655713518134186
+        },
+        {
+          "citation": "Annex I, Part II (7)",
+          "similarity": 0.6353918692703451
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.633994739234618
+        }
+      ]
+    },
+    {
+      "id": "GS-10",
+      "question": "Is the attack surface limited, including physical interfaces such as USB and debug pins?",
+      "rewrittenQuestion": "Is the attack surface of the product limited, including its physical interfaces such as universal serial bus ports and debug test access pins?",
+      "expected": "Annex I, Part I (2)(j)",
+      "acceptable": [
+        "Annex I, Part I (2)(j)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.6585503831117672,
+      "topRerankScore": null,
+      "topResult": "Annex I, Part I (2)(j)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(j)",
+          "similarity": 0.6585503831117672
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.5888924423190351
+        },
+        {
+          "citation": "Annex I, Part I (1)",
+          "similarity": 0.584640447902547
+        },
+        {
+          "citation": "Annex I, Part II (3)",
+          "similarity": 0.5767225096456688
+        },
+        {
+          "citation": "Annex I, Part I (2)(a)",
+          "similarity": 0.569620140745693
+        }
+      ]
+    },
+    {
+      "id": "GS-11",
+      "question": "Has the product been designed on the basis of an assessment of its cybersecurity risks?",
+      "rewrittenQuestion": "Has the product been designed and developed on the basis of a documented assessment of its cybersecurity risks, in accordance with the essential cybersecurity requirements of the Cyber Resilience Act?",
+      "expected": "Annex I, Part I (1)",
+      "acceptable": [
+        "Annex I, Part I (1)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.7528833150864129,
+      "topRerankScore": null,
+      "topResult": "Annex I, Part I (1)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (1)",
+          "similarity": 0.7528833150864129
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.6518059929088957
+        },
+        {
+          "citation": "Annex I, Part II (3)",
+          "similarity": 0.6343749761581826
+        },
+        {
+          "citation": "Annex I, Part II (1)",
+          "similarity": 0.6320863588293891
+        },
+        {
+          "citation": "Annex I, Part I (2)(j)",
+          "similarity": 0.6263021381261692
+        }
+      ]
+    },
+    {
+      "id": "GS-12",
+      "question": "Does the product process only the data it needs for its intended purpose?",
+      "rewrittenQuestion": "Does the product process only personal data and other data that is adequate, relevant and limited to what is necessary in relation to its intended purpose, in line with the data minimisation principle?",
+      "expected": "Annex I, Part I (2)(g)",
+      "acceptable": [
+        "Annex I, Part I (2)(g)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.8581952199092916,
+      "topRerankScore": null,
+      "topResult": "Annex I, Part I (2)(g)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(g)",
+          "similarity": 0.8581952199092916
+        },
+        {
+          "citation": "Annex I, Part I (2)(m)",
+          "similarity": 0.6532890383349703
+        },
+        {
+          "citation": "Annex I, Part I (2)(i)",
+          "similarity": 0.631392231062958
+        },
+        {
+          "citation": "Annex I, Part I (2)(b)",
+          "similarity": 0.6241211591055816
+        },
+        {
+          "citation": "Annex I, Part I (2)(e)",
+          "similarity": 0.6124947898093089
+        }
+      ]
+    },
+    {
+      "id": "GS-13",
+      "question": "Is there an SBOM?",
+      "rewrittenQuestion": "Does the product come with a software bill of materials?",
+      "expected": "Annex I, Part II (1)",
+      "acceptable": [
+        "Annex I, Part II (1)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.6862019761867217,
+      "topRerankScore": null,
+      "topResult": "Annex I, Part II (1)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part II (1)",
+          "similarity": 0.6862019761867217
+        },
+        {
+          "citation": "Annex I, Part I (1)",
+          "similarity": 0.5798636830096905
+        },
+        {
+          "citation": "Annex I, Part II (3)",
+          "similarity": 0.5352744695053538
+        },
+        {
+          "citation": "Annex I, Part II (6)",
+          "similarity": 0.5329232455033306
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.5284826035931075
+        }
+      ]
+    },
+    {
+      "id": "GS-14",
+      "question": "What happens if someone DDoSes the backend?",
+      "rewrittenQuestion": "What happens if the backend is subjected to distributed denial-of-service attacks, and how does the product maintain availability of essential and basic functions during such an attack?",
+      "expected": "Annex I, Part I (2)(h)",
+      "acceptable": [
+        "Annex I, Part I (2)(h)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.7186666409969307,
+      "topRerankScore": null,
+      "topResult": "Annex I, Part I (2)(h)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(h)",
+          "similarity": 0.7186666409969307
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.6662238835100842
+        },
+        {
+          "citation": "Annex I, Part II (7)",
+          "similarity": 0.6224312028042803
+        },
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.6216597210841459
+        },
+        {
+          "citation": "Annex I, Part II (6)",
+          "similarity": 0.6013762950897601
+        }
+      ]
+    },
+    {
+      "id": "GS-15",
+      "question": "Can I factory reset the sensor?",
+      "rewrittenQuestion": "Can the connected sensor be restored to its factory default configuration by means of a reset procedure, and does doing so erase all personal data and user credentials stored on the device?",
+      "expected": "Annex I, Part I (2)(b)",
+      "acceptable": [
+        "Annex I, Part I (2)(b)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.6254557743940496,
+      "topRerankScore": null,
+      "topResult": "Annex I, Part I (2)(b)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(b)",
+          "similarity": 0.6254557743940496
+        },
+        {
+          "citation": "Annex I, Part I (2)(m)",
+          "similarity": 0.623232446716292
+        },
+        {
+          "citation": "Annex I, Part I (2)(f)",
+          "similarity": 0.5717634473129019
+        },
+        {
+          "citation": "Annex I, Part I (2)(g)",
+          "similarity": 0.55299067497255
+        },
+        {
+          "citation": "Annex I, Part I (2)(e)",
+          "similarity": 0.5440547957289706
+        }
+      ]
+    },
+    {
+      "id": "GS-16",
+      "question": "Do updates install automatically, and can I turn that off?",
+      "rewrittenQuestion": "Can security updates be installed automatically on the connected product, and can the user disable this automatic installation of security updates?",
+      "expected": "Annex I, Part I (2)(c)",
+      "acceptable": [
+        "Annex I, Part I (2)(c)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.6941144466400344,
+      "topRerankScore": null,
+      "topResult": "Annex I, Part I (2)(c)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(c)",
+          "similarity": 0.6941144466400344
+        },
+        {
+          "citation": "Annex I, Part II (7)",
+          "similarity": 0.6932019408465896
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.6526756688155176
+        },
+        {
+          "citation": "Annex I, Part II (8)",
+          "similarity": 0.6348915289310305
+        },
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.6104793730521235
+        }
+      ]
+    },
+    {
+      "id": "GS-17",
+      "question": "Where should a security researcher email a bug they found?",
+      "rewrittenQuestion": "Through which designated channel should a security researcher report identified vulnerabilities in a connected product to the manufacturer?",
+      "expected": "Annex I, Part II (6)",
+      "acceptable": [
+        "Annex I, Part II (6)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.6739793199362409,
+      "topRerankScore": null,
+      "topResult": "Annex I, Part II (6)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part II (6)",
+          "similarity": 0.6739793199362409
+        },
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.6486023261726829
+        },
+        {
+          "citation": "Annex I, Part II (1)",
+          "similarity": 0.6209650143014545
+        },
+        {
+          "citation": "Annex I, Part I (1)",
+          "similarity": 0.6172111579146522
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.6150007660686875
+        }
+      ]
+    },
+    {
+      "id": "GS-18",
+      "question": "Could a hacked sensor be used in a botnet to attack other people's networks?",
+      "rewrittenQuestion": "Could a sensor subjected to unauthorised access be enlisted into a botnet to conduct distributed denial-of-service attacks against third-party networks?",
+      "expected": "Annex I, Part I (2)(i)",
+      "acceptable": [
+        "Annex I, Part I (2)(i)"
+      ],
+      "rank": null,
+      "topSimilarity": 0.5623566098767631,
+      "topRerankScore": null,
+      "topResult": "Annex I, Part I (2)(d)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(d)",
+          "similarity": 0.5623566098767631
+        },
+        {
+          "citation": "Annex I, Part II (6)",
+          "similarity": 0.5583012561079885
+        },
+        {
+          "citation": "Annex I, Part I (2)(a)",
+          "similarity": 0.5577121182165605
+        },
+        {
+          "citation": "Annex I, Part I (2)(h)",
+          "similarity": 0.5484146918102658
+        },
+        {
+          "citation": "Annex I, Part II (7)",
+          "similarity": 0.5466609056783958
+        }
+      ]
+    }
+  ]
+}
