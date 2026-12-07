@@ -16,7 +16,7 @@ flowchart LR
 
 **Question.** A plain-English question about the product, for example "Can firmware vulnerabilities be fixed through security updates?"
 
-**LLM rewrite.** claude-haiku-5-5 rewrites the question in the vocabulary of the regulation. This helps when the question uses product terms ("OTA", "AWS") that the legal text does not.
+**LLM rewrite.** claude-haiku-5-5 rewrites the question in the vocabulary of the regulation. It helps most with acronyms and everyday wording, for example "Is there an SBOM?" becomes "software bill of materials" and "floods it with messages" becomes "denial-of-service". In the golden set, rewriting moved the hard questions from MRR 0.542 to 0.833.
 
 **Local embeddings.** The rewritten question is turned into a vector with bge-small-en-v1.5. The model runs locally, so no text leaves the machine at this step. The Annex I requirements are embedded the same way when they are loaded.
 
@@ -39,6 +39,8 @@ flowchart LR
 
 The golden set (`data/golden-set.md`) has 18 hand-labelled questions about one product, SecureSense. Each has an expected requirement and an expected verdict.
 
+Evidence: data/evidence/securesense/ (README.md and threat-model.md), copied from github.com/sheriffdrammeh/securesense at commit 3ca2044.
+
 Numbers are taken from the JSON files in `eval/results/`, shown to three decimals.
 
 **Retrieval** (is the expected requirement in the top results?)
@@ -56,7 +58,9 @@ Re-ranking made every metric worse, so it is off by default (`--rerank` to try i
 | Run | File | Requirement correct | Verdict correct | Grounded quotes |
 |---|---|---|---|---|
 | First run (commit 2a126d5) | `assess-2026-12-07.json`, earlier version | 0.944 (17/18) | 0.889 (16/18) | 11/11 |
-| After fixing the two errors (commit ef4441b) | `assess-2026-12-07.json` | 0.944 (17/18) | 1.000 (18/18) | 12/12 |
+| After making the SecureSense README honest (commit ef4441b) | `assess-2026-12-07.json` | 0.944 (17/18) | 1.000 (18/18) | 12/12 |
+
+Both errors in the first run came from the product's documentation, not the tool. The SecureSense README listed planned security features in the present tense, so the assessor treated signed OTA updates as partly in place. Its data collection was also never stated explicitly. I fixed the README (marked features as planned, documented the collected data) instead of changing the expected answers, then re-ran the assessment.
 
 The first run is kept in git history; the file was overwritten by the second run. When the expected requirement was retrieved, the assessor picked it every time (1.000).
 
