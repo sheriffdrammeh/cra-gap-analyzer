@@ -1,0 +1,721 @@
+{
+  "date": "2026-12-07",
+  "runAt": "2026-12-07T11:05:55.920Z",
+  "goldenSet": "data/golden-set.md",
+  "k": 5,
+  "rerank": {
+    "model": "Xenova/bge-reranker-base",
+    "candidates": 10
+  },
+  "metrics": {
+    "hitAt1": 0.6666666666666666,
+    "hitAt5": 0.7777777777777778,
+    "mrr": 0.7083333333333334,
+    "questions": 18
+  },
+  "results": [
+    {
+      "id": "GS-01",
+      "question": "Is data kept confidential, both in transit to AWS and stored on the device?",
+      "expected": "Annex I, Part I (2)(e)",
+      "acceptable": [
+        "Annex I, Part I (2)(e)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.7228764525424098,
+      "topRerankScore": 0.3218253769632402,
+      "topResult": "Annex I, Part I (2)(e)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(e)",
+          "similarity": 0.7228764525424098,
+          "rerankScore": 0.3218253769632402
+        },
+        {
+          "citation": "Annex I, Part I (2)(f)",
+          "similarity": 0.6662829519004418,
+          "rerankScore": 0.010362903248149914
+        },
+        {
+          "citation": "Annex I, Part I (2)(d)",
+          "similarity": 0.5867994467021694,
+          "rerankScore": 0.001269449104840395
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.5832156613574541,
+          "rerankScore": 0.0008747593399222463
+        },
+        {
+          "citation": "Annex I, Part I (2)(m)",
+          "similarity": 0.6751925736436352,
+          "rerankScore": 0.0007304306053514068
+        }
+      ]
+    },
+    {
+      "id": "GS-02",
+      "question": "Can vulnerabilities in the device firmware be fixed through security updates?",
+      "expected": "Annex I, Part I (2)(c)",
+      "acceptable": [
+        "Annex I, Part I (2)(c)"
+      ],
+      "rank": 2,
+      "topSimilarity": 0.7041791182044792,
+      "topRerankScore": 0.8911043800921357,
+      "topResult": "Annex I, Part II (7)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part II (7)",
+          "similarity": 0.7041791182044792,
+          "rerankScore": 0.8911043800921357
+        },
+        {
+          "citation": "Annex I, Part I (2)(c)",
+          "similarity": 0.6700461116529343,
+          "rerankScore": 0.6514815212416185
+        },
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.6884781571574599,
+          "rerankScore": 0.27027470843623985
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.7148849454316399,
+          "rerankScore": 0.1312763887716403
+        },
+        {
+          "citation": "Annex I, Part II (8)",
+          "similarity": 0.6357788171240859,
+          "rerankScore": 0.003200190289798721
+        }
+      ]
+    },
+    {
+      "id": "GS-03",
+      "question": "Are the product's software components identified and documented in a machine-readable SBOM?",
+      "expected": "Annex I, Part II (1)",
+      "acceptable": [
+        "Annex I, Part II (1)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.6961378975490102,
+      "topRerankScore": 0.9636426017443454,
+      "topResult": "Annex I, Part II (1)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part II (1)",
+          "similarity": 0.6961378975490102,
+          "rerankScore": 0.9636426017443454
+        },
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.5975167983810431,
+          "rerankScore": 0.0014986570418344808
+        },
+        {
+          "citation": "Annex I, Part II (6)",
+          "similarity": 0.6009805857258728,
+          "rerankScore": 0.001416536918226077
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.5705867237901789,
+          "rerankScore": 0.00035320264031673035
+        },
+        {
+          "citation": "Annex I, Part II (3)",
+          "similarity": 0.5901684233395887,
+          "rerankScore": 0.0003003482171809155
+        }
+      ]
+    },
+    {
+      "id": "GS-04",
+      "question": "Are the device and the cloud protected from unauthorised access, and is possible unauthorised access reported?",
+      "expected": "Annex I, Part I (2)(d)",
+      "acceptable": [
+        "Annex I, Part I (2)(d)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.6796429157257273,
+      "topRerankScore": 0.9935098305345305,
+      "topResult": "Annex I, Part I (2)(d)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(d)",
+          "similarity": 0.6796429157257273,
+          "rerankScore": 0.9935098305345305
+        },
+        {
+          "citation": "Annex I, Part I (2)(f)",
+          "similarity": 0.6042533045117069,
+          "rerankScore": 0.025750538521408645
+        },
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.5474006213726282,
+          "rerankScore": 0.015570376014749294
+        },
+        {
+          "citation": "Annex I, Part I (2)(l)",
+          "similarity": 0.5850235673827362,
+          "rerankScore": 0.0031798163762884355
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.551574583680096,
+          "rerankScore": 0.0013898224400638634
+        }
+      ]
+    },
+    {
+      "id": "GS-05",
+      "question": "Is the integrity of the firmware and the sensor data protected against unauthorised modification?",
+      "expected": "Annex I, Part I (2)(f)",
+      "acceptable": [
+        "Annex I, Part I (2)(f)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.6797462510911388,
+      "topRerankScore": 0.7849766677971487,
+      "topResult": "Annex I, Part I (2)(f)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(f)",
+          "similarity": 0.6797462510911388,
+          "rerankScore": 0.7849766677971487
+        },
+        {
+          "citation": "Annex I, Part I (2)(d)",
+          "similarity": 0.6268999798953645,
+          "rerankScore": 0.007914113674901213
+        },
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.6564903436730055,
+          "rerankScore": 0.003644954673638816
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.6492918505209464,
+          "rerankScore": 0.0005681430664983809
+        },
+        {
+          "citation": "Annex I, Part I (2)(m)",
+          "similarity": 0.6216474916514745,
+          "rerankScore": 0.0004634185469889053
+        }
+      ]
+    },
+    {
+      "id": "GS-06",
+      "question": "Does the system keep working if a device floods it with messages?",
+      "expected": "Annex I, Part I (2)(h)",
+      "acceptable": [
+        "Annex I, Part I (2)(h)"
+      ],
+      "rank": null,
+      "topSimilarity": 0.5441076751108299,
+      "topRerankScore": 0.0031503129446732166,
+      "topResult": "Annex I, Part II (4)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.5441076751108299,
+          "rerankScore": 0.0031503129446732166
+        },
+        {
+          "citation": "Annex I, Part I (2)(f)",
+          "similarity": 0.5270846236499556,
+          "rerankScore": 0.0005619070430826149
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.5693382955802898,
+          "rerankScore": 0.00043075187649867583
+        },
+        {
+          "citation": "Annex I, Part II (8)",
+          "similarity": 0.5603327203887681,
+          "rerankScore": 0.00037580132765268606
+        },
+        {
+          "citation": "Annex I, Part II (7)",
+          "similarity": 0.5341434600866294,
+          "rerankScore": 0.00028790949016636137
+        }
+      ]
+    },
+    {
+      "id": "GS-07",
+      "question": "Is relevant activity, such as changes to policies or access to data, recorded and monitored?",
+      "expected": "Annex I, Part I (2)(l)",
+      "acceptable": [
+        "Annex I, Part I (2)(l)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.7109619882016205,
+      "topRerankScore": 0.9871159400558428,
+      "topResult": "Annex I, Part I (2)(l)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(l)",
+          "similarity": 0.7109619882016205,
+          "rerankScore": 0.9871159400558428
+        },
+        {
+          "citation": "Annex I, Part I (2)(f)",
+          "similarity": 0.6013519647154841,
+          "rerankScore": 0.005301691179633748
+        },
+        {
+          "citation": "Annex I, Part I (2)(e)",
+          "similarity": 0.5966441986945059,
+          "rerankScore": 0.0028676712202822786
+        },
+        {
+          "citation": "Annex I, Part I (2)(d)",
+          "similarity": 0.5631203987074386,
+          "rerankScore": 0.00276768790483101
+        },
+        {
+          "citation": "Annex I, Part II (5)",
+          "similarity": 0.5736648532841622,
+          "rerankScore": 0.0011588079972621994
+        }
+      ]
+    },
+    {
+      "id": "GS-08",
+      "question": "Can a user permanently and securely erase all data and settings from the device?",
+      "expected": "Annex I, Part I (2)(m)",
+      "acceptable": [
+        "Annex I, Part I (2)(m)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.7359969425192422,
+      "topRerankScore": 0.995982575363449,
+      "topResult": "Annex I, Part I (2)(m)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(m)",
+          "similarity": 0.7359969425192422,
+          "rerankScore": 0.995982575363449
+        },
+        {
+          "citation": "Annex I, Part I (2)(f)",
+          "similarity": 0.6273327177364332,
+          "rerankScore": 0.005476157367258394
+        },
+        {
+          "citation": "Annex I, Part I (2)(l)",
+          "similarity": 0.5610659602481098,
+          "rerankScore": 0.002804567925915915
+        },
+        {
+          "citation": "Annex I, Part I (2)(d)",
+          "similarity": 0.5538991157888666,
+          "rerankScore": 0.0013904340757010254
+        },
+        {
+          "citation": "Annex I, Part I (2)(e)",
+          "similarity": 0.5966396446990925,
+          "rerankScore": 0.001136214428109593
+        }
+      ]
+    },
+    {
+      "id": "GS-09",
+      "question": "Is there a published policy and a contact address for reporting vulnerabilities?",
+      "expected": "Annex I, Part II (5) and (6)",
+      "acceptable": [
+        "Annex I, Part II (5)",
+        "Annex I, Part II (6)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.6870922746218374,
+      "topRerankScore": 0.5810571232690342,
+      "topResult": "Annex I, Part II (6)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part II (6)",
+          "similarity": 0.6870922746218374,
+          "rerankScore": 0.5810571232690342
+        },
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.632185782166517,
+          "rerankScore": 0.016181413028785632
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.6144563465954995,
+          "rerankScore": 0.013534262102194845
+        },
+        {
+          "citation": "Annex I, Part I (2)(c)",
+          "similarity": 0.6105250220552578,
+          "rerankScore": 0.01254999550727937
+        },
+        {
+          "citation": "Annex I, Part II (5)",
+          "similarity": 0.6862092187689605,
+          "rerankScore": 0.01086329214114049
+        }
+      ]
+    },
+    {
+      "id": "GS-10",
+      "question": "Is the attack surface limited, including physical interfaces such as USB and debug pins?",
+      "expected": "Annex I, Part I (2)(j)",
+      "acceptable": [
+        "Annex I, Part I (2)(j)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.6857166699002298,
+      "topRerankScore": 0.6746911841341761,
+      "topResult": "Annex I, Part I (2)(j)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(j)",
+          "similarity": 0.6857166699002298,
+          "rerankScore": 0.6746911841341761
+        },
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.537354732638377,
+          "rerankScore": 0.00023508135137723657
+        },
+        {
+          "citation": "Annex I, Part II (7)",
+          "similarity": 0.5428759285437857,
+          "rerankScore": 0.00008425877119065713
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.5897628703218729,
+          "rerankScore": 0.00007885134019428101
+        },
+        {
+          "citation": "Annex I, Part I (1)",
+          "similarity": 0.5627858899363595,
+          "rerankScore": 0.00007854485089618957
+        }
+      ]
+    },
+    {
+      "id": "GS-11",
+      "question": "Has the product been designed on the basis of an assessment of its cybersecurity risks?",
+      "expected": "Annex I, Part I (1)",
+      "acceptable": [
+        "Annex I, Part I (1)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.7340222077263847,
+      "topRerankScore": 0.9438695611482781,
+      "topResult": "Annex I, Part I (1)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (1)",
+          "similarity": 0.7340222077263847,
+          "rerankScore": 0.9438695611482781
+        },
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.6089839027846613,
+          "rerankScore": 0.008071327945218233
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.6233256350970902,
+          "rerankScore": 0.004891856746333152
+        },
+        {
+          "citation": "Annex I, Part II (6)",
+          "similarity": 0.6189834504206461,
+          "rerankScore": 0.0012816918312601854
+        },
+        {
+          "citation": "Annex I, Part I (2)(j)",
+          "similarity": 0.5986331348539279,
+          "rerankScore": 0.0010567729179838479
+        }
+      ]
+    },
+    {
+      "id": "GS-12",
+      "question": "Does the product process only the data it needs for its intended purpose?",
+      "expected": "Annex I, Part I (2)(g)",
+      "acceptable": [
+        "Annex I, Part I (2)(g)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.7766141821784338,
+      "topRerankScore": 0.9618955484288116,
+      "topResult": "Annex I, Part I (2)(g)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(g)",
+          "similarity": 0.7766141821784338,
+          "rerankScore": 0.9618955484288116
+        },
+        {
+          "citation": "Annex I, Part II (1)",
+          "similarity": 0.5980256249438478,
+          "rerankScore": 0.0016022086900781907
+        },
+        {
+          "citation": "Annex I, Part I (2)(m)",
+          "similarity": 0.6276688284084433,
+          "rerankScore": 0.0013413675596732524
+        },
+        {
+          "citation": "Annex I, Part I (1)",
+          "similarity": 0.628929376602213,
+          "rerankScore": 0.001163995488644283
+        },
+        {
+          "citation": "Annex I, Part I (2)(e)",
+          "similarity": 0.5929417963589572,
+          "rerankScore": 0.0010895182646136672
+        }
+      ]
+    },
+    {
+      "id": "GS-13",
+      "question": "Is there an SBOM?",
+      "expected": "Annex I, Part II (1)",
+      "acceptable": [
+        "Annex I, Part II (1)"
+      ],
+      "rank": null,
+      "topSimilarity": 0.4150401499939831,
+      "topRerankScore": 0.06888989644295372,
+      "topResult": "Annex I, Part I (2)(h)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(h)",
+          "similarity": 0.4150401499939831,
+          "rerankScore": 0.06888989644295372
+        },
+        {
+          "citation": "Annex I, Part I (2)(f)",
+          "similarity": 0.4091616137334865,
+          "rerankScore": 0.06876327008964879
+        },
+        {
+          "citation": "Annex I, Part II (5)",
+          "similarity": 0.4107126173164881,
+          "rerankScore": 0.04719279717274195
+        },
+        {
+          "citation": "Annex I, Part I (2)(b)",
+          "similarity": 0.43676084280016836,
+          "rerankScore": 0.047123868445139515
+        },
+        {
+          "citation": "Annex I, Part I (2)(a)",
+          "similarity": 0.45834281792303844,
+          "rerankScore": 0.028381827036817457
+        }
+      ]
+    },
+    {
+      "id": "GS-14",
+      "question": "What happens if someone DDoSes the backend?",
+      "expected": "Annex I, Part I (2)(h)",
+      "acceptable": [
+        "Annex I, Part I (2)(h)"
+      ],
+      "rank": null,
+      "topSimilarity": 0.5638392123792688,
+      "topRerankScore": 0.058093175898451754,
+      "topResult": "Annex I, Part II (4)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.5638392123792688,
+          "rerankScore": 0.058093175898451754
+        },
+        {
+          "citation": "Annex I, Part I (2)(f)",
+          "similarity": 0.5516143338335477,
+          "rerankScore": 0.01904446682593204
+        },
+        {
+          "citation": "Annex I, Part I (2)(l)",
+          "similarity": 0.5128408242524901,
+          "rerankScore": 0.00639615885718574
+        },
+        {
+          "citation": "Annex I, Part I (2)(m)",
+          "similarity": 0.5401795715361197,
+          "rerankScore": 0.003174630334823407
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.5615953615180305,
+          "rerankScore": 0.0023597448724762744
+        }
+      ]
+    },
+    {
+      "id": "GS-15",
+      "question": "Can I factory reset the sensor?",
+      "expected": "Annex I, Part I (2)(b)",
+      "acceptable": [
+        "Annex I, Part I (2)(b)"
+      ],
+      "rank": 4,
+      "topSimilarity": 0.48114857949717504,
+      "topRerankScore": 0.005387119441471547,
+      "topResult": "Annex I, Part II (2)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.48114857949717504,
+          "rerankScore": 0.005387119441471547
+        },
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.4887383387565156,
+          "rerankScore": 0.003269635086005595
+        },
+        {
+          "citation": "Annex I, Part II (3)",
+          "similarity": 0.4786712216539335,
+          "rerankScore": 0.0019932673984821947
+        },
+        {
+          "citation": "Annex I, Part I (2)(b)",
+          "similarity": 0.5531462354674139,
+          "rerankScore": 0.0009769831182954442
+        },
+        {
+          "citation": "Annex I, Part II (8)",
+          "similarity": 0.4671185932320885,
+          "rerankScore": 0.0009670398693652748
+        }
+      ]
+    },
+    {
+      "id": "GS-16",
+      "question": "Do updates install automatically, and can I turn that off?",
+      "expected": "Annex I, Part I (2)(c)",
+      "acceptable": [
+        "Annex I, Part I (2)(c)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.6433091121868704,
+      "topRerankScore": 0.5860995888364878,
+      "topResult": "Annex I, Part I (2)(c)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(c)",
+          "similarity": 0.6433091121868704,
+          "rerankScore": 0.5860995888364878
+        },
+        {
+          "citation": "Annex I, Part II (7)",
+          "similarity": 0.5605285908051986,
+          "rerankScore": 0.11647919136304843
+        },
+        {
+          "citation": "Annex I, Part II (4)",
+          "similarity": 0.4986666289170525,
+          "rerankScore": 0.008273225310525602
+        },
+        {
+          "citation": "Annex I, Part II (2)",
+          "similarity": 0.5164216334255985,
+          "rerankScore": 0.0060711226118906735
+        },
+        {
+          "citation": "Annex I, Part I (2)(m)",
+          "similarity": 0.47820591666768986,
+          "rerankScore": 0.002329487295627349
+        }
+      ]
+    },
+    {
+      "id": "GS-17",
+      "question": "Where should a security researcher email a bug they found?",
+      "expected": "Annex I, Part II (6)",
+      "acceptable": [
+        "Annex I, Part II (6)"
+      ],
+      "rank": 1,
+      "topSimilarity": 0.6063460796613357,
+      "topRerankScore": 0.0011794430520391157,
+      "topResult": "Annex I, Part II (6)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part II (6)",
+          "similarity": 0.6063460796613357,
+          "rerankScore": 0.0011794430520391157
+        },
+        {
+          "citation": "Annex I, Part I (2)(f)",
+          "similarity": 0.5097181470042256,
+          "rerankScore": 0.0009178909464818174
+        },
+        {
+          "citation": "Annex I, Part II (8)",
+          "similarity": 0.5183743658104512,
+          "rerankScore": 0.0004556934464994571
+        },
+        {
+          "citation": "Annex I, Part I (2)(l)",
+          "similarity": 0.5171002704858466,
+          "rerankScore": 0.0003606770202440237
+        },
+        {
+          "citation": "Annex I, Part II (7)",
+          "similarity": 0.5241962046389932,
+          "rerankScore": 0.0003601949289816101
+        }
+      ]
+    },
+    {
+      "id": "GS-18",
+      "question": "Could a hacked sensor be used in a botnet to attack other people's networks?",
+      "expected": "Annex I, Part I (2)(i)",
+      "acceptable": [
+        "Annex I, Part I (2)(i)"
+      ],
+      "rank": null,
+      "topSimilarity": 0.48652362984137176,
+      "topRerankScore": 0.0005551901369943643,
+      "topResult": "Annex I, Part I (2)(j)",
+      "retrieved": [
+        {
+          "citation": "Annex I, Part I (2)(j)",
+          "similarity": 0.48652362984137176,
+          "rerankScore": 0.0005551901369943643
+        },
+        {
+          "citation": "Annex I, Part I (2)(f)",
+          "similarity": 0.4623763285651019,
+          "rerankScore": 0.00043886540269310036
+        },
+        {
+          "citation": "Annex I, Part I (2)(l)",
+          "similarity": 0.4730927348136935,
+          "rerankScore": 0.00028047050442870313
+        },
+        {
+          "citation": "Annex I, Part II (6)",
+          "similarity": 0.49249357164059715,
+          "rerankScore": 0.00021495391976301931
+        },
+        {
+          "citation": "Annex I, Part I (1)",
+          "similarity": 0.4723253316103655,
+          "rerankScore": 0.000188722406325597
+        }
+      ]
+    }
+  ]
+}

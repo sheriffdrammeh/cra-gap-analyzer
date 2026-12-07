@@ -1,12 +1,15 @@
 // Retrieval evaluation against the golden set: Hit@1, Hit@5 and MRR.
-// Usage: npm run eval
+// Usage: npm run eval             (embedding similarity only)
+//        npm run eval:rerank      (similarity top 10, re-ranked by a cross-encoder)
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { connect } from './db.js';
-import { searchRequirements } from './retrieve.js';
+import { RERANK_CANDIDATES, searchRequirements } from './retrieve.js';
+import { RERANK_MODEL_ID } from './rerank.js';
 
 const GOLDEN_SET_PATH = 'data/golden-set.md';
 const RESULTS_DIR = 'eval/results';
 const K = 5;
+const USE_RERANK = process.argv.slice(2).includes('--rerank');
 
 interface GoldenEntry {
   id: string;
@@ -25,8 +28,10 @@ interface EvalRow {
   /** 1-based rank of the first correct citation, or null if not in the top K. */
   rank: number | null;
   topSimilarity: number | null;
+  /** Rerank score of the top result; null when not re-ranking. */
+  topRerankScore: number | null;
   topResult: string | null;
-  retrieved: { citation: string; similarity: number }[];
+  retrieved: { citation: string; similarity: number; rerankScore?: number }[];
 }
 
 /**
@@ -78,11 +83,12 @@ function localDate(d = new Date()): string {
 }
 
 function printTable(rows: EvalRow[]): void {
-  const header = ['id', 'rank', 'top sim', 'expected', 'top result'];
+  const header = ['id', 'rank', 'top sim', ...(USE_RERANK ? ['top rerank'] : []), 'expected', 'top result'];
   const cells = rows.map((r) => [
     r.id,
     r.rank === null ? '-' : String(r.rank),
     r.topSimilarity === null ? '-' : r.topSimilarity.toFixed(3),
+    ...(USE_RERANK ? [r.topRerankScore === null ? '-' : r.topRerankScore.toFixed(3)] : []),
     r.expected,
     r.topResult ?? '-',
   ]);
@@ -101,7 +107,7 @@ async function main(): Promise<void> {
   const client = await connect();
   try {
     for (const e of entries) {
-      const results = await searchRequirements(client, e.question, K);
+      const results = await searchRequirements(client, e.question, K, { rerank: USE_RERANK });
       if (results.length === 0) throw new Error('No embeddings found: run `npm run embed` first');
       const index = results.findIndex((r) => e.acceptable.includes(r.citation));
       rows.push({
@@ -111,8 +117,13 @@ async function main(): Promise<void> {
         acceptable: e.acceptable,
         rank: index === -1 ? null : index + 1,
         topSimilarity: results[0]?.similarity ?? null,
+        topRerankScore: results[0]?.rerankScore ?? null,
         topResult: results[0]?.citation ?? null,
-        retrieved: results.map((r) => ({ citation: r.citation, similarity: r.similarity })),
+        retrieved: results.map((r) =>
+          r.rerankScore === undefined
+            ? { citation: r.citation, similarity: r.similarity }
+            : { citation: r.citation, similarity: r.similarity, rerankScore: r.rerankScore },
+        ),
       });
     }
   } finally {
@@ -130,15 +141,17 @@ async function main(): Promise<void> {
   console.log(`Hit@5: ${hitAt5.toFixed(3)}`);
   console.log(`MRR:   ${mrr.toFixed(3)}`);
   console.log(`Questions: ${n}`);
+  if (USE_RERANK) console.log(`Re-ranked: top ${RERANK_CANDIDATES} by similarity with ${RERANK_MODEL_ID}`);
 
   const date = localDate();
-  const outPath = `${RESULTS_DIR}/retrieval-${date}.json`;
+  const outPath = `${RESULTS_DIR}/retrieval${USE_RERANK ? '-rerank' : ''}-${date}.json`;
   await mkdir(RESULTS_DIR, { recursive: true });
   const report = {
     date,
     runAt: new Date().toISOString(),
     goldenSet: GOLDEN_SET_PATH,
     k: K,
+    rerank: USE_RERANK ? { model: RERANK_MODEL_ID, candidates: RERANK_CANDIDATES } : null,
     metrics: { hitAt1, hitAt5, mrr, questions: n },
     results: rows,
   };

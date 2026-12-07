@@ -1,8 +1,9 @@
 {
   "date": "2026-12-07",
-  "runAt": "2026-12-07T09:25:45.678Z",
+  "runAt": "2026-12-07T11:05:37.825Z",
   "goldenSet": "data/golden-set.md",
   "k": 5,
+  "rerank": null,
   "metrics": {
     "hitAt1": 0.7222222222222222,
     "hitAt5": 0.8333333333333334,
@@ -19,6 +20,7 @@
       ],
       "rank": 1,
       "topSimilarity": 0.7228764525424098,
+      "topRerankScore": null,
       "topResult": "Annex I, Part I (2)(e)",
       "retrieved": [
         {
@@ -52,6 +54,7 @@
       ],
       "rank": 4,
       "topSimilarity": 0.7148849454316399,
+      "topRerankScore": null,
       "topResult": "Annex I, Part II (2)",
       "retrieved": [
         {
@@ -85,6 +88,7 @@
       ],
       "rank": 1,
       "topSimilarity": 0.6961378975490102,
+      "topRerankScore": null,
       "topResult": "Annex I, Part II (1)",
       "retrieved": [
         {
@@ -118,6 +122,7 @@
       ],
       "rank": 1,
       "topSimilarity": 0.6796429157257273,
+      "topRerankScore": null,
       "topResult": "Annex I, Part I (2)(d)",
       "retrieved": [
         {
@@ -151,6 +156,7 @@
       ],
       "rank": 1,
       "topSimilarity": 0.6797462510911388,
+      "topRerankScore": null,
       "topResult": "Annex I, Part I (2)(f)",
       "retrieved": [
         {
@@ -184,6 +190,7 @@
       ],
       "rank": null,
       "topSimilarity": 0.5693382955802898,
+      "topRerankScore": null,
       "topResult": "Annex I, Part II (2)",
       "retrieved": [
         {
@@ -217,6 +224,7 @@
       ],
       "rank": 1,
       "topSimilarity": 0.7109619882016205,
+      "topRerankScore": null,
       "topResult": "Annex I, Part I (2)(l)",
       "retrieved": [
         {
@@ -250,6 +258,7 @@
       ],
       "rank": 1,
       "topSimilarity": 0.7359969425192422,
+      "topRerankScore": null,
       "topResult": "Annex I, Part I (2)(m)",
       "retrieved": [
         {
@@ -284,6 +293,7 @@
       ],
       "rank": 1,
       "topSimilarity": 0.6870922746218374,
+      "topRerankScore": null,
       "topResult": "Annex I, Part II (6)",
       "retrieved": [
         {
@@ -317,6 +327,7 @@
       ],
       "rank": 1,
       "topSimilarity": 0.6857166699002298,
+      "topRerankScore": null,
       "topResult": "Annex I, Part I (2)(j)",
       "retrieved": [
         {
@@ -350,6 +361,7 @@
       ],
       "rank": 1,
       "topSimilarity": 0.7340222077263847,
+      "topRerankScore": null,
       "topResult": "Annex I, Part I (1)",
       "retrieved": [
         {
@@ -383,6 +395,7 @@
       ],
       "rank": 1,
       "topSimilarity": 0.7766141821784338,
+      "topRerankScore": null,
       "topResult": "Annex I, Part I (2)(g)",
       "retrieved": [
         {
@@ -416,6 +429,7 @@
       ],
       "rank": null,
       "topSimilarity": 0.45834281792303844,
+      "topRerankScore": null,
       "topResult": "Annex I, Part I (2)(a)",
       "retrieved": [
         {
@@ -449,6 +463,7 @@
       ],
       "rank": 4,
       "topSimilarity": 0.5638392123792688,
+      "topRerankScore": null,
       "topResult": "Annex I, Part II (4)",
       "retrieved": [
         {
@@ -482,6 +497,7 @@
       ],
       "rank": 1,
       "topSimilarity": 0.5531462354674139,
+      "topRerankScore": null,
       "topResult": "Annex I, Part I (2)(b)",
       "retrieved": [
         {
@@ -515,6 +531,7 @@
       ],
       "rank": 1,
       "topSimilarity": 0.6433091121868704,
+      "topRerankScore": null,
       "topResult": "Annex I, Part I (2)(c)",
       "retrieved": [
         {
@@ -548,6 +565,7 @@
       ],
       "rank": 1,
       "topSimilarity": 0.6063460796613357,
+      "topRerankScore": null,
       "topResult": "Annex I, Part II (6)",
       "retrieved": [
         {
@@ -581,6 +599,7 @@
       ],
       "rank": null,
       "topSimilarity": 0.49249357164059715,
+      "topRerankScore": null,
       "topResult": "Annex I, Part II (6)",
       "retrieved": [
         {
