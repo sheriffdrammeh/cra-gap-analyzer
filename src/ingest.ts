@@ -1,8 +1,7 @@
 // Loads CRA Annex I (data/cra-annex-i.md) into the `requirements` table.
 // Usage: npm run ingest
-import 'dotenv/config';
 import { readFile } from 'node:fs/promises';
-import pg from 'pg';
+import { connect } from './db.js';
 
 const ANNEX_PATH = new URL('../data/cra-annex-i.md', import.meta.url);
 const SCHEMA_PATH = new URL('../db/schema.sql', import.meta.url);
@@ -82,20 +81,10 @@ export function parseAnnex(text: string): Requirement[] {
 }
 
 async function main(): Promise<void> {
-  const password = process.env.POSTGRES_PASSWORD;
-  if (!password) throw new Error('POSTGRES_PASSWORD is not set (expected in .env)');
-
   const rows = parseAnnex(await readFile(ANNEX_PATH, 'utf8'));
   const schema = await readFile(SCHEMA_PATH, 'utf8');
 
-  const client = new pg.Client({
-    host: '127.0.0.1',
-    port: 5432,
-    user: 'cra',
-    database: 'cra',
-    password,
-  });
-  await client.connect();
+  const client = await connect();
 
   try {
     await client.query('BEGIN');
