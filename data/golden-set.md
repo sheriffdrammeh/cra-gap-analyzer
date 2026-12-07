@@ -3,8 +3,8 @@
 Hand-labelled answers used to evaluate the analyzer. Each entry is a question about the product, the requirement the analyzer is expected to retrieve, and the verdict it is expected to give.
 
 - **Product:** SecureSense (github.com/sheriffdrammeh/securesense)
-- **Evidence assessed:** `README.md` and `docs/threat-model.md` (threat model v0), commit f3520e0
-- **Assessed on:** 2026-12-04
+- **Evidence assessed:** `README.md` and `docs/threat-model.md` (threat model v0), commit 3ca2044
+- **Assessed on:** 2026-12-07 (re-checked after the README was corrected)
 - **Rule:** verdicts describe what is implemented today, not what is planned. A planned mitigation does not count as evidence.
 - **Verdicts:** Met | Partially met | Not met | Not applicable
 
@@ -92,7 +92,7 @@ Hand-labelled answers used to evaluate the analyzer. Each entry is a question ab
 - **Expected requirement:** Annex I, Part I (2)(g)
 - **Expected verdict:** Met
 - **Rationale:** The device only measures indoor climate (temperature, humidity, pressure and gas) and processes no personal data.
-- **Evidence:** README.md (product description); threat-model.md, section 2, asset "Sensor data"
+- **Evidence:** README.md, section "Data collected"
 
 ---
 

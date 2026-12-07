@@ -2,7 +2,8 @@
 // evidence files, pick one requirement and judge whether the product meets it today.
 // The model's answer is validated in code (citation, verdict, quote grounding); failures are
 // recorded as flags, never thrown. Raw answers are cached in eval/cache/assessments.json,
-// keyed by question + model + a hash of the system prompt, so editing the prompt invalidates them.
+// keyed by question + model + hashes of the system prompt, the evidence files' contents and the
+// candidate citations, so changing any of them invalidates them.
 import 'dotenv/config';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -131,8 +132,15 @@ async function saveCache(c: AssessmentCache): Promise<void> {
   await writeFile(CACHE_PATH, `${JSON.stringify(sorted, null, 2)}\n`);
 }
 
-function cacheKey(question: string): string {
-  return `${ASSESS_MODEL_ID}|${PROMPT_HASH}|${question}`;
+/** SHA-256 of a JSON-encoded value (JSON keeps the boundaries between fields unambiguous). */
+function hashOf(value: unknown): string {
+  return createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
+}
+
+function cacheKey(question: string, candidates: Candidate[], evidence: EvidenceFile[]): string {
+  const evidenceHash = hashOf(evidence.map((f) => [f.name, f.text]));
+  const candidatesHash = hashOf(candidates.map((c) => c.citation));
+  return `${ASSESS_MODEL_ID}|${PROMPT_HASH}|${evidenceHash}|${candidatesHash}|${question}`;
 }
 
 /** Read the evidence files the assessment is based on, each labelled with its file name. */
@@ -251,7 +259,7 @@ export async function assess(
   evidence: EvidenceFile[],
 ): Promise<Assessment> {
   const c = await loadCache();
-  const key = cacheKey(question);
+  const key = cacheKey(question, candidates, evidence);
   let entry = c[key];
   let cached = true;
 

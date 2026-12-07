@@ -1,4 +1,148 @@
 {
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|00065c44007e5b01|Are the device and the cloud protected from unauthorised access, and is possible unauthorised access reported?": {
+    "citation": "Annex I, Part I (2)(d)",
+    "verdict": "Not met",
+    "rationale": "Access-control mechanisms (mutual TLS, least-privilege IoT policies, CloudTrail alerting) are only planned for later phases and none are implemented today, so no protection from or reporting of unauthorised access exists yet.",
+    "evidence_file": "README.md",
+    "evidence_quote": "None of these are implemented yet:",
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|2301578068f2b100|Is the attack surface limited, including physical interfaces such as USB and debug pins?": {
+    "citation": "Annex I, Part I (2)(j)",
+    "verdict": "Not met",
+    "rationale": "The documentation identifies USB and debug pins as physical attack vectors, but every mitigation (Secure Boot v2, flash encryption) is only planned for phase 3 and nothing limiting the attack surface is implemented today.",
+    "evidence_file": "README.md",
+    "evidence_quote": "None of these are implemented yet:",
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|38aba2cc3ae62729|Is the integrity of the firmware and the sensor data protected against unauthorised modification?": {
+    "citation": "Annex I, Part I (2)(f)",
+    "verdict": "Not met",
+    "rationale": "Integrity protections for firmware and sensor data (Secure Boot v2, signed OTA, mutual TLS) are only planned for later phases and none are implemented today.",
+    "evidence_file": "README.md",
+    "evidence_quote": "None of these are implemented yet:",
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|3dfedab2413523de|Has the product been designed on the basis of an assessment of its cybersecurity risks?": {
+    "citation": "Annex I, Part I (1)",
+    "verdict": "Partially met",
+    "rationale": "A STRIDE threat model v0 assesses cybersecurity risks per component, but its mitigations are all planned and not yet implemented, so the design is not yet built on them.",
+    "evidence_file": "threat-model.md",
+    "evidence_quote": "Status: draft v0 (Dec 2026). Method: STRIDE per component.",
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|463f93ae805695fa|Do updates install automatically, and can I turn that off?": {
+    "citation": "Annex I, Part I (2)(c)",
+    "verdict": "Not met",
+    "rationale": "No automatic updates, default setting, opt-out or postponement mechanism is implemented; OTA updates are only a planned phase 3 feature.",
+    "evidence_file": "README.md",
+    "evidence_quote": "None of these are implemented yet:",
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|46ea230a944b6a2b|Can a user permanently and securely erase all data and settings from the device?": {
+    "citation": "Annex I, Part I (2)(m)",
+    "verdict": "Not met",
+    "rationale": "Neither the README nor the threat model mentions any function for a user to erase all data and settings or reset the device, and the only security features listed are explicitly planned and not implemented.",
+    "evidence_file": null,
+    "evidence_quote": null,
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|4801e53f8760da36|Are the product's software components identified and documented in a machine-readable SBOM?": {
+    "citation": "Annex I, Part II (1)",
+    "verdict": "Not met",
+    "rationale": "Neither document mentions a software bill of materials or any machine-readable inventory of the product's components; the only related remark is the threat model's listing of compromised third-party packages as an attacker type.",
+    "evidence_file": null,
+    "evidence_quote": null,
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|63fb5b84b27e29d4|What happens if someone DDoSes the backend?": {
+    "citation": "Annex I, Part I (2)(h)",
+    "verdict": "Not met",
+    "rationale": "The documentation only lists availability as an asset and a planned phase-2 rate limit against device message floods, with nothing implemented today and no mention of DoS resilience for the backend against external attackers.",
+    "evidence_file": "threat-model.md",
+    "evidence_quote": "| Lambda/DynamoDB | Denial of service | A buggy or hacked device floods the system with messages | Rate limits per device, Lambda concurrency limit, billing alarm | 2 |",
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|6af96165f64a87ce|Is there an SBOM?": {
+    "citation": "Annex I, Part II (1)",
+    "verdict": "Not met",
+    "rationale": "Neither the README nor the threat model mentions a software bill of materials or any documented inventory of components and dependencies.",
+    "evidence_file": null,
+    "evidence_quote": null,
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|70286ee92fb6f594|Where should a security researcher email a bug they found?": {
+    "citation": "Annex I, Part II (6)",
+    "verdict": "Not met",
+    "rationale": "Neither the README nor the threat model provides a contact address or any vulnerability reporting channel for security researchers.",
+    "evidence_file": null,
+    "evidence_quote": null,
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|7d0519c31767762a|Is there a published policy and a contact address for reporting vulnerabilities?": {
+    "citation": "Annex I, Part II (6)",
+    "verdict": "Not met",
+    "rationale": "Neither the README nor the threat model mentions a vulnerability reporting policy or a contact address for reporting vulnerabilities, so nothing implemented today satisfies this.",
+    "evidence_file": null,
+    "evidence_quote": null,
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|8c4fdf2f5e295cc6|Can I factory reset the sensor?": {
+    "citation": "Annex I, Part I (2)(b)",
+    "verdict": "Not met",
+    "rationale": "Neither the README nor the threat model mentions any factory reset or reset-to-original-state capability, and only planned security features are described.",
+    "evidence_file": null,
+    "evidence_quote": null,
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|996d753c64184645|Does the system keep working if a device floods it with messages?": {
+    "citation": "Annex I, Part I (2)(h)",
+    "verdict": "Not met",
+    "rationale": "Flood protection (per-device rate limits, Lambda concurrency limit, billing alarm) is only a planned phase 2 mitigation in the threat model, and the README states none of the security features are implemented yet.",
+    "evidence_file": "threat-model.md",
+    "evidence_quote": "| Lambda/DynamoDB | Denial of service | A buggy or hacked device floods the system with messages | Rate limits per device, Lambda concurrency limit, billing alarm | 2 |",
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|c4ba2f733eb98103|Does the product process only the data it needs for its intended purpose?": {
+    "citation": "Annex I, Part I (2)(g)",
+    "verdict": "Met",
+    "rationale": "The README states the device collects only climate readings and a timestamp, with no personal data, location or user identifiers, so processing is limited to what is necessary for the intended purpose today.",
+    "evidence_file": "README.md",
+    "evidence_quote": "The device collects only temperature, humidity, air pressure and gas resistance from the BME680 sensor, plus a timestamp.",
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|e0b4db5e4f53685e|Can vulnerabilities in the device firmware be fixed through security updates?": {
+    "citation": "Annex I, Part I (2)(c)",
+    "verdict": "Not met",
+    "rationale": "Signed OTA updates are only planned for phase 3 and the README states none of the security features are implemented yet, so firmware vulnerabilities cannot currently be fixed through security updates.",
+    "evidence_file": "README.md",
+    "evidence_quote": "None of these are implemented yet:",
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|e7774b99977cd0e5|Is data kept confidential, both in transit to AWS and stored on the device?": {
+    "citation": "Annex I, Part I (2)(e)",
+    "verdict": "Not met",
+    "rationale": "TLS for traffic to AWS and flash encryption for data stored on the device are both listed only as planned mitigations (phases 2 and 3), and the README states none of these security features are implemented yet.",
+    "evidence_file": "README.md",
+    "evidence_quote": "None of these are implemented yet:",
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|e788470d23ce45ed|Could a hacked sensor be used in a botnet to attack other people's networks?": {
+    "citation": "Annex I, Part I (2)(h)",
+    "verdict": "Not met",
+    "rationale": "The threat model acknowledges that Mirai-style botnets could take over devices for large attacks, but all mitigations (rate limits, Secure Boot, signed OTA) are planned and none are implemented today.",
+    "evidence_file": "threat-model.md",
+    "evidence_quote": "| Automated bots (e.g. Mirai-style botnets) | Scan the internet for weak or unpatched devices | Take over devices and use them in large attacks |",
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|fcd29c4bdfc487ef|Is relevant activity, such as changes to policies or access to data, recorded and monitored?": {
+    "citation": "Annex I, Part I (2)(l)",
+    "verdict": "Not met",
+    "rationale": "CloudTrail logging of policy changes is only a planned phase 4 mitigation and nothing is implemented today, and the documentation describes no opt-out mechanism.",
+    "evidence_file": "threat-model.md",
+    "evidence_quote": "| AWS account | Repudiation | Someone changes a policy and there is no record of who | CloudTrail logging of all changes, with alerts on sensitive actions | 4 |",
+    "model": "claude-sonnet-5-5"
+  },
   "claude-sonnet-5-5|5f9be649c4234e5a|Are the device and the cloud protected from unauthorised access, and is possible unauthorised access reported?": {
     "citation": "Annex I, Part I (2)(d)",
     "verdict": "Not met",
