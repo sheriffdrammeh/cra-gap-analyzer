@@ -7,7 +7,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "ingest": "tsx src/ingest.ts",
     "embed": "tsx src/embed-requirements.ts",
-    "search": "tsx src/search.ts"
+    "search": "tsx src/search.ts",
+    "eval": "tsx src/eval-retrieval.ts"
   },
   "repository": {
     "type": "git",
