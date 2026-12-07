@@ -1,0 +1,115 @@
+# CRA Gap Analyzer
+
+A tool that checks a connected product's documentation against the essential requirements of the EU Cyber Resilience Act (Annex I) and reports which are met, with a source citation for every answer.
+
+## How it works
+
+```mermaid
+flowchart LR
+    Q[Question] --> R[LLM rewrite<br/>claude-haiku-5-5]
+    R --> E[Local embeddings<br/>bge-small-en-v1.5]
+    E --> S[pgvector search<br/>top 5]
+    S --> A[Assessment<br/>claude-sonnet-5-5]
+    A --> V[Validation in code]
+    V --> O[Verdict + citation + quote]
+```
+
+**Question.** A plain-English question about the product, for example "Can firmware vulnerabilities be fixed through security updates?"
+
+**LLM rewrite.** claude-haiku-5-5 rewrites the question in the vocabulary of the regulation. This helps when the question uses product terms ("OTA", "AWS") that the legal text does not.
+
+**Local embeddings.** The rewritten question is turned into a vector with bge-small-en-v1.5. The model runs locally, so no text leaves the machine at this step. The Annex I requirements are embedded the same way when they are loaded.
+
+**pgvector search.** PostgreSQL with pgvector returns the 5 requirements closest to the question. These are the only candidates the assessor may choose from.
+
+**Assessment.** claude-sonnet-5-5 receives the question, the 5 candidates and the product's evidence files. It picks one requirement, gives a verdict (Met, Partially met, Not met, Not applicable), a one-sentence rationale and a quote from the evidence.
+
+**Validation in code.** The answer is checked against the inputs before it is accepted. Failures are recorded as flags, not hidden.
+
+**Verdict.** The output is the verdict, the requirement's citation (for example "Annex I, Part I (2)(c)") and the quote with the file it came from.
+
+## Guarding against hallucination
+
+- **The cited requirement must be one of the retrieved candidates.** If the model cites anything else, the answer is flagged `invalid_citation`.
+- **The quote must appear verbatim in the evidence.** Code checks the quote against the named file. Only whitespace is normalised. A quote that is not found is flagged `ungrounded_quote`.
+- **Planned mitigations do not count as evidence.** The prompt tells the model to judge only what is implemented today. A roadmap item is treated as not implemented. The golden set follows the same rule.
+- **The assessor never sees the golden set's answers.** It gets only the question. The expected requirement, verdict and rationale are used afterwards, for scoring.
+
+## Evaluation
+
+The golden set (`data/golden-set.md`) has 18 hand-labelled questions about one product, SecureSense. Each has an expected requirement and an expected verdict.
+
+Numbers are taken from the JSON files in `eval/results/`, shown to three decimals.
+
+**Retrieval** (is the expected requirement in the top results?)
+
+| Run | File | Hit@1 | Hit@5 | MRR |
+|---|---|---|---|---|
+| Baseline: embeddings only | `retrieval-2026-12-07.json` | 0.722 (13/18) | 0.833 (15/18) | 0.750 |
+| + cross-encoder re-ranking (bge-reranker-base, 10 candidates) | `retrieval-rerank-2026-12-07.json` | 0.667 (12/18) | 0.778 (14/18) | 0.708 |
+| + LLM rewrite (claude-haiku-5-5) | `retrieval-rewrite-2026-12-07.json` | 0.833 (15/18) | 0.944 (17/18) | 0.875 |
+
+Re-ranking made every metric worse, so it is off by default (`--rerank` to try it).
+
+**Assessment** (rewrite + top 5 + claude-sonnet-5-5)
+
+| Run | File | Requirement correct | Verdict correct | Grounded quotes |
+|---|---|---|---|---|
+| First run (commit 2a126d5) | `assess-2026-12-07.json`, earlier version | 0.944 (17/18) | 0.889 (16/18) | 11/11 |
+| After fixing the two errors (commit ef4441b) | `assess-2026-12-07.json` | 0.944 (17/18) | 1.000 (18/18) | 12/12 |
+
+The first run is kept in git history; the file was overwritten by the second run. When the expected requirement was retrieved, the assessor picked it every time (1.000).
+
+### Limitations
+
+- The 18 questions were written by one person.
+- The first 12 questions borrowed the regulation's wording, which makes retrieval easier than real use.
+- 16 of 18 expected verdicts are "Not met". A baseline that always answers "Not met" scores 16/18, the same as the first assessment run.
+- The two assessment errors were fixed, then measured again on the same questions. The 18/18 is therefore not an unbiased score.
+- Some grounded quotes are generic. For example, "None of these are implemented yet:" is verbatim, but it does not point to the specific feature.
+- GS-18 is never retrieved in the top 5, so the assessor cannot cite the right requirement for it.
+
+The next step is a held-out test set, written separately and not used for any tuning.
+
+## Security practices
+
+- **Parameterised SQL.** Every query passes values as parameters (`$1`, `$2`), never by string concatenation.
+- **Transactions.** Loading and embedding requirements run inside a transaction, so a failure leaves no half-written data.
+- **Secrets only in `.env`.** `.env` and `.env.*` are ignored by git (except `.env.example`).
+- **Database bound to 127.0.0.1.** The Postgres port is not exposed to the network.
+- **gitleaks pre-commit hook.** Staged changes are scanned for secrets before each commit.
+- **Short-lived API key.** The Anthropic API key used for development is short-lived.
+
+## Built with AI assistance
+
+- The code was written with Claude Code, from precise prompts.
+- I designed the database schema and the golden set.
+- I reviewed every change for parameterised SQL, transactions, secret handling and scope.
+- No broad permissions were granted to the AI tool.
+
+## Run it locally
+
+Prerequisites: Node 22 and Docker.
+
+Create a `.env` file in the project root with two variables: `ANTHROPIC_API_KEY` and `POSTGRES_PASSWORD`. Never commit it.
+
+```sh
+docker compose up -d     # start Postgres with pgvector
+npm install
+npm run ingest           # create the table and load CRA Annex I
+npm run embed            # embed the requirements locally
+npm run search -- "Can firmware vulnerabilities be fixed through security updates?"
+npm run eval             # retrieval evaluation, embeddings only
+npm run eval:rewrite     # retrieval evaluation with LLM rewrite
+npm run eval:assess      # full pipeline: rewrite, retrieval, assessment
+```
+
+`npm run search` also accepts `--rewrite` and `--rerank`. The rewrite and assessment steps need `ANTHROPIC_API_KEY`; their answers are cached in `eval/cache/`.
+
+## Project status and next steps
+
+The pipeline works end to end on one product and a small golden set. Next:
+
+1. **Held-out test set.** New questions, written separately, used only for measuring.
+2. **MCP server.** Expose the analyzer as tools that an AI assistant can call.
+3. **Deployment.** Run it as a hosted service instead of only on a local machine.
