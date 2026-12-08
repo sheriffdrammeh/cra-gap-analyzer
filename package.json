@@ -11,7 +11,8 @@
     "eval": "tsx src/eval-retrieval.ts",
     "eval:rerank": "tsx src/eval-retrieval.ts --rerank",
     "eval:rewrite": "tsx src/eval-retrieval.ts --rewrite",
-    "eval:assess": "tsx src/eval-assess.ts"
+    "eval:assess": "tsx src/eval-assess.ts",
+    "eval:holdout": "tsx src/eval-assess.ts --set data/held-out-set.md"
   },
   "repository": {
     "type": "git",

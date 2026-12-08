@@ -7,6 +7,22 @@
     "evidence_quote": "None of these are implemented yet:",
     "model": "claude-sonnet-5-5"
   },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|0c91c56957f54b85|Are security events logged and monitored, and can the user turn that off?": {
+    "citation": "Annex I, Part I (2)(l)",
+    "verdict": "Not met",
+    "rationale": "The documentation mentions no implemented recording or monitoring of internal activity on the device and no user opt-out; the only logging mentioned, CloudTrail of AWS changes, is planned for phase 4 and covers the cloud account, not the product.",
+    "evidence_file": "threat-model.md",
+    "evidence_quote": "| AWS account | Repudiation | Someone changes a policy and there is no record of who | CloudTrail logging of all changes, with alerts on sensitive actions | 4 |",
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|13010da4890aeb29|Are updates sent out in a secure way?": {
+    "citation": "Annex I, Part II (7)",
+    "verdict": "Not met",
+    "rationale": "Signed OTA updates with anti-rollback are only planned for phase 3 and the README states none of the security features are implemented yet, so no secure update distribution mechanism exists today.",
+    "evidence_file": "README.md",
+    "evidence_quote": "None of these are implemented yet:",
+    "model": "claude-sonnet-5-5"
+  },
   "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|2301578068f2b100|Is the attack surface limited, including physical interfaces such as USB and debug pins?": {
     "citation": "Annex I, Part I (2)(j)",
     "verdict": "Not met",
@@ -71,12 +87,28 @@
     "evidence_quote": null,
     "model": "claude-sonnet-5-5"
   },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|6f76017660c813a3|Is security tested and reviewed regularly?": {
+    "citation": "Annex I, Part II (3)",
+    "verdict": "Not met",
+    "rationale": "The documentation shows no implemented security testing or review process; the threat model is a v0 draft and the only testing-related item (secret scanning in CI) is a planned mitigation.",
+    "evidence_file": "threat-model.md",
+    "evidence_quote": "Status: draft v0 (Dec 2026). Method: STRIDE per component.",
+    "model": "claude-sonnet-5-5"
+  },
   "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|70286ee92fb6f594|Where should a security researcher email a bug they found?": {
     "citation": "Annex I, Part II (6)",
     "verdict": "Not met",
     "rationale": "Neither the README nor the threat model provides a contact address or any vulnerability reporting channel for security researchers.",
     "evidence_file": null,
     "evidence_quote": null,
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|74cf4e730c844ff4|Is there anything that limits the damage if an attack succeeds?": {
+    "citation": "Annex I, Part I (2)(h)",
+    "verdict": "Not met",
+    "rationale": "The only mitigations that would limit damage or protect availability (rate limits, concurrency limits, billing alarm) are planned for phase 2 and none are implemented yet, so nothing limits damage today.",
+    "evidence_file": "threat-model.md",
+    "evidence_quote": "| Lambda/DynamoDB | Denial of service | A buggy or hacked device floods the system with messages | Rate limits per device, Lambda concurrency limit, billing alarm | 2 |",
     "model": "claude-sonnet-5-5"
   },
   "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|7d0519c31767762a|Is there a published policy and a contact address for reporting vulnerabilities?": {
@@ -101,6 +133,22 @@
     "rationale": "Flood protection (per-device rate limits, Lambda concurrency limit, billing alarm) is only a planned phase 2 mitigation in the threat model, and the README states none of the security features are implemented yet.",
     "evidence_file": "threat-model.md",
     "evidence_quote": "| Lambda/DynamoDB | Denial of service | A buggy or hacked device floods the system with messages | Rate limits per device, Lambda concurrency limit, billing alarm | 2 |",
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|a6b77faaff9a27f0|Do users get information about security flaws that have been fixed?": {
+    "citation": "Annex I, Part II (4)",
+    "verdict": "Not met",
+    "rationale": "Neither document describes any process for publicly disclosing fixed vulnerabilities or advisories to users, and the product has no released security updates or users yet.",
+    "evidence_file": null,
+    "evidence_quote": null,
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|c3c68a4dc31273cb|Are there any known security flaws that could be exploited?": {
+    "citation": "Annex I, Part I (2)(a)",
+    "verdict": "Not met",
+    "rationale": "The documentation contains no vulnerability scanning, dependency auditing or evidence that the product ships without known exploitable vulnerabilities, and all security mitigations are explicitly planned but not implemented.",
+    "evidence_file": "README.md",
+    "evidence_quote": "None of these are implemented yet:",
     "model": "claude-sonnet-5-5"
   },
   "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|c4ba2f733eb98103|Does the product process only the data it needs for its intended purpose?": {
@@ -133,6 +181,38 @@
     "rationale": "The threat model acknowledges that Mirai-style botnets could take over devices for large attacks, but all mitigations (rate limits, Secure Boot, signed OTA) are planned and none are implemented today.",
     "evidence_file": "threat-model.md",
     "evidence_quote": "| Automated bots (e.g. Mirai-style botnets) | Scan the internet for weak or unpatched devices | Take over devices and use them in large attacks |",
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|e7910fee87b52978|What do security updates cost, and how do users get the information?": {
+    "citation": "Annex I, Part II (8)",
+    "verdict": "Not met",
+    "rationale": "The documentation says nothing about whether security updates are free of charge, nor about advisory messages informing users; signed OTA updates are only planned and not implemented today.",
+    "evidence_file": null,
+    "evidence_quote": null,
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|ec6958c7abbba1f8|Is there a policy for how others can report security flaws?": {
+    "citation": "Annex I, Part II (5)",
+    "verdict": "Not met",
+    "rationale": "Neither the README nor the threat model mentions a coordinated vulnerability disclosure policy or any way for outsiders to report security flaws.",
+    "evidence_file": null,
+    "evidence_quote": null,
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|f063cf805d3dc906|Did you think through what could go wrong before you built it?": {
+    "citation": "Annex I, Part I (1)",
+    "verdict": "Partially met",
+    "rationale": "A STRIDE threat model v0 identifying assets, attackers and threats has been written before building, but all the mitigations are still planned and none are implemented, so an appropriate level of cybersecurity is not yet ensured.",
+    "evidence_file": "threat-model.md",
+    "evidence_quote": "Status: draft v0 (Dec 2026). Method: STRIDE per component.",
+    "model": "claude-sonnet-5-5"
+  },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|f5d78b7fe8501382|Does the sensor know who I am or where I live?": {
+    "citation": "Annex I, Part I (2)(g)",
+    "verdict": "Met",
+    "rationale": "The README states the device collects only climate measurements and a timestamp, with no personal data, location or user identifiers, which is implemented data minimisation for the intended purpose.",
+    "evidence_file": "README.md",
+    "evidence_quote": "It collects no personal data, no location and no user identifiers; the only identity is the device's own X.509 certificate.",
     "model": "claude-sonnet-5-5"
   },
   "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|fcd29c4bdfc487ef|Is relevant activity, such as changes to policies or access to data, recorded and monitored?": {

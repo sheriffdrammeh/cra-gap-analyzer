@@ -1,6 +1,31 @@
-// Golden-set parsing shared by the retrieval and assessment evaluations.
+// Question-set parsing shared by the retrieval and assessment evaluations.
+// A set is the golden set (entries "## GS-xx") or the held-out set (entries "## HO-xx").
+import { basename, extname } from 'node:path';
 
 export const GOLDEN_SET_PATH = 'data/golden-set.md';
+
+/** The path given with `--set <path>` (or `--set=<path>`), defaulting to the golden set. */
+export function setPathFromArgs(args: string[] = process.argv.slice(2)): string {
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]!;
+    if (arg.startsWith('--set=')) {
+      const value = arg.slice('--set='.length);
+      if (!value) throw new Error('--set needs a path, e.g. --set data/held-out-set.md');
+      return value;
+    }
+    if (arg === '--set') {
+      const value = args[i + 1];
+      if (!value || value.startsWith('--')) throw new Error('--set needs a path, e.g. --set data/held-out-set.md');
+      return value;
+    }
+  }
+  return GOLDEN_SET_PATH;
+}
+
+/** The set's file name without extension, used in results file names: "data/held-out-set.md" -> "held-out-set". */
+export function setName(path: string): string {
+  return basename(path, extname(path));
+}
 
 export interface GoldenEntry {
   id: string;
@@ -42,14 +67,14 @@ export function expandExpected(expected: string): string[] {
 
 export function parseGoldenSet(markdown: string): GoldenEntry[] {
   const entries: GoldenEntry[] = [];
-  const sections = markdown.split(/^## (?=GS-\d+)/m).slice(1);
+  const sections = markdown.split(/^## (?=(?:GS|HO)-\d+)/m).slice(1);
   for (const section of sections) {
-    const id = section.match(/^(GS-\d+)/)?.[1];
+    const id = section.match(/^((?:GS|HO)-\d+)/)?.[1];
     const question = section.match(/^\s*-?\s*\*\*Question:\*\*\s*(.+)$/m)?.[1]?.trim();
     const expected = section.match(/^\s*-?\s*\*\*Expected requirement:\*\*\s*(.+)$/m)?.[1]?.trim();
     const expectedVerdict = section.match(/^\s*-?\s*\*\*Expected verdict:\*\*\s*(.+)$/m)?.[1]?.trim() ?? null;
     if (!id || !question || !expected) {
-      console.warn(`Skipping malformed golden-set entry: ${id ?? section.slice(0, 40)}`);
+      console.warn(`Skipping malformed entry: ${id ?? section.slice(0, 40)}`);
       continue;
     }
     entries.push({ id, question, expected, acceptable: expandExpected(expected), expectedVerdict });

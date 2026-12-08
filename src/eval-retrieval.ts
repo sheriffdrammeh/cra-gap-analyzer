@@ -1,10 +1,12 @@
-// Retrieval evaluation against the golden set: Hit@1, Hit@5 and MRR.
+// Retrieval evaluation against a question set: Hit@1, Hit@5 and MRR.
 // Usage: npm run eval             (embedding similarity only)
 //        npm run eval:rerank      (similarity top 10, re-ranked by a cross-encoder)
 //        npm run eval:rewrite     (question rewritten by an LLM before embedding; add --rerank to combine)
+// --set <path> evaluates another question set (default data/golden-set.md), e.g.
+//        npm run eval -- --set data/held-out-set.md
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { connect } from './db.js';
-import { GOLDEN_SET_PATH, localDate, parseGoldenSet } from './golden-set.js';
+import { localDate, parseGoldenSet, setName, setPathFromArgs } from './golden-set.js';
 import { RERANK_CANDIDATES, retrieve } from './retrieve.js';
 import { RERANK_MODEL_ID } from './rerank.js';
 import { REWRITE_MODEL_ID } from './rewrite.js';
@@ -13,6 +15,7 @@ const RESULTS_DIR = 'eval/results';
 const K = 5;
 const USE_RERANK = process.argv.slice(2).includes('--rerank');
 const USE_REWRITE = process.argv.slice(2).includes('--rewrite');
+const SET_PATH = setPathFromArgs();
 
 interface EvalRow {
   id: string;
@@ -52,8 +55,8 @@ function printTable(rows: EvalRow[]): void {
 }
 
 async function main(): Promise<void> {
-  const entries = parseGoldenSet(await readFile(GOLDEN_SET_PATH, 'utf8'));
-  if (entries.length === 0) throw new Error(`No questions could be parsed from ${GOLDEN_SET_PATH}`);
+  const entries = parseGoldenSet(await readFile(SET_PATH, 'utf8'));
+  if (entries.length === 0) throw new Error(`No questions could be parsed from ${SET_PATH}`);
 
   const rows: EvalRow[] = [];
   const client = await connect();
@@ -93,17 +96,17 @@ async function main(): Promise<void> {
   console.log(`Hit@1: ${hitAt1.toFixed(3)}`);
   console.log(`Hit@5: ${hitAt5.toFixed(3)}`);
   console.log(`MRR:   ${mrr.toFixed(3)}`);
-  console.log(`Questions: ${n}`);
+  console.log(`Questions: ${n} (${SET_PATH})`);
   if (USE_REWRITE) console.log(`Rewritten: questions rewritten with ${REWRITE_MODEL_ID} before embedding`);
   if (USE_RERANK) console.log(`Re-ranked: top ${RERANK_CANDIDATES} by similarity with ${RERANK_MODEL_ID}`);
 
   const date = localDate();
-  const outPath = `${RESULTS_DIR}/retrieval${USE_REWRITE ? '-rewrite' : ''}${USE_RERANK ? '-rerank' : ''}-${date}.json`;
+  const outPath = `${RESULTS_DIR}/retrieval${USE_REWRITE ? '-rewrite' : ''}${USE_RERANK ? '-rerank' : ''}-${setName(SET_PATH)}-${date}.json`;
   await mkdir(RESULTS_DIR, { recursive: true });
   const report = {
     date,
     runAt: new Date().toISOString(),
-    goldenSet: GOLDEN_SET_PATH,
+    goldenSet: SET_PATH,
     k: K,
     rewrite: USE_REWRITE ? { model: REWRITE_MODEL_ID } : null,
     rerank: USE_RERANK ? { model: RERANK_MODEL_ID, candidates: RERANK_CANDIDATES } : null,

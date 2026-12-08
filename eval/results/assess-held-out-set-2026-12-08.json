@@ -1,0 +1,339 @@
+{
+  "date": "2026-12-08",
+  "runAt": "2026-12-08T11:06:21.615Z",
+  "goldenSet": "data/held-out-set.md",
+  "evidence": [
+    "data/evidence/securesense/README.md",
+    "data/evidence/securesense/threat-model.md"
+  ],
+  "model": "claude-sonnet-5-5",
+  "retrieval": {
+    "k": 5,
+    "rewrite": {
+      "model": "claude-haiku-5-5"
+    }
+  },
+  "metrics": {
+    "questions": 10,
+    "requirementAccuracy": 0.9,
+    "requirementAccuracyWhenRetrieved": 1,
+    "verdictAccuracy": 1,
+    "groundedQuoteShare": 1,
+    "quotes": 7,
+    "groundedQuotes": 7,
+    "confusionMatrix": {
+      "Met": {
+        "Met": 1,
+        "Partially met": 0,
+        "Not met": 0,
+        "Not applicable": 0,
+        "none": 0
+      },
+      "Partially met": {
+        "Met": 0,
+        "Partially met": 1,
+        "Not met": 0,
+        "Not applicable": 0,
+        "none": 0
+      },
+      "Not met": {
+        "Met": 0,
+        "Partially met": 0,
+        "Not met": 8,
+        "Not applicable": 0,
+        "none": 0
+      },
+      "Not applicable": {
+        "Met": 0,
+        "Partially met": 0,
+        "Not met": 0,
+        "Not applicable": 0,
+        "none": 0
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "HO-01",
+      "question": "Are updates sent out in a secure way?",
+      "rewrittenQuestion": "Are security updates delivered to the product in a manner that ensures their integrity and authenticity during over-the-air distribution?",
+      "candidates": [
+        "Annex I, Part II (8)",
+        "Annex I, Part II (7)",
+        "Annex I, Part II (2)",
+        "Annex I, Part II (4)",
+        "Annex I, Part I (2)(c)"
+      ],
+      "expectedRequirement": "Annex I, Part II (7)",
+      "acceptable": [
+        "Annex I, Part II (7)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part II (7)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "Signed OTA updates with anti-rollback are only planned for phase 3 and the README states none of the security features are implemented yet, so no secure update distribution mechanism exists today.",
+      "evidenceFile": "README.md",
+      "evidenceQuote": "None of these are implemented yet:",
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "HO-02",
+      "question": "What do security updates cost, and how do users get the information?",
+      "rewrittenQuestion": "What costs are associated with providing security updates, and how are users provided with information about those security updates?",
+      "candidates": [
+        "Annex I, Part II (4)",
+        "Annex I, Part II (8)",
+        "Annex I, Part II (2)",
+        "Annex I, Part I (2)(c)",
+        "Annex I, Part II (7)"
+      ],
+      "expectedRequirement": "Annex I, Part II (8)",
+      "acceptable": [
+        "Annex I, Part II (8)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part II (8)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "The documentation says nothing about whether security updates are free of charge, nor about advisory messages informing users; signed OTA updates are only planned and not implemented today.",
+      "evidenceFile": null,
+      "evidenceQuote": null,
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "HO-03",
+      "question": "Are security events logged and monitored, and can the user turn that off?",
+      "rewrittenQuestion": "Are security-relevant events recorded and continuously monitored by the product, and is the user able to disable that event logging and monitoring functionality?",
+      "candidates": [
+        "Annex I, Part I (2)(l)",
+        "Annex I, Part II (8)",
+        "Annex I, Part II (4)",
+        "Annex I, Part II (2)",
+        "Annex I, Part I (2)(m)"
+      ],
+      "expectedRequirement": "Annex I, Part I (2)(l)",
+      "acceptable": [
+        "Annex I, Part I (2)(l)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part I (2)(l)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "The documentation mentions no implemented recording or monitoring of internal activity on the device and no user opt-out; the only logging mentioned, CloudTrail of AWS changes, is planned for phase 4 and covers the cloud account, not the product.",
+      "evidenceFile": "threat-model.md",
+      "evidenceQuote": "| AWS account | Repudiation | Someone changes a policy and there is no record of who | CloudTrail logging of all changes, with alerts on sensitive actions | 4 |",
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "HO-04",
+      "question": "Is there anything that limits the damage if an attack succeeds?",
+      "rewrittenQuestion": "Are there any measures that limit the impact of a successful unauthorised access or other cyberattack on the product, such as mechanisms to restrict the scope of damage, contain compromised components, and preserve the availability and integrity of essential functions?",
+      "candidates": [
+        "Annex I, Part I (2)(d)",
+        "Annex I, Part II (2)",
+        "Annex I, Part I (2)(h)",
+        "Annex I, Part I (1)",
+        "Annex I, Part II (6)"
+      ],
+      "expectedRequirement": "Annex I, Part I (2)(k)",
+      "acceptable": [
+        "Annex I, Part I (2)(k)"
+      ],
+      "expectedInCandidates": false,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part I (2)(h)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": false,
+      "correctVerdict": true,
+      "rationale": "The only mitigations that would limit damage or protect availability (rate limits, concurrency limits, billing alarm) are planned for phase 2 and none are implemented yet, so nothing limits damage today.",
+      "evidenceFile": "threat-model.md",
+      "evidenceQuote": "| Lambda/DynamoDB | Denial of service | A buggy or hacked device floods the system with messages | Rate limits per device, Lambda concurrency limit, billing alarm | 2 |",
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "HO-05",
+      "question": "Are there any known security flaws that could be exploited?",
+      "rewrittenQuestion": "Are there any known vulnerabilities in the product that could be exploited for unauthorised access, and are they being addressed through security updates?",
+      "candidates": [
+        "Annex I, Part II (2)",
+        "Annex I, Part II (4)",
+        "Annex I, Part II (6)",
+        "Annex I, Part I (2)(a)",
+        "Annex I, Part II (7)"
+      ],
+      "expectedRequirement": "Annex I, Part I (2)(a)",
+      "acceptable": [
+        "Annex I, Part I (2)(a)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part I (2)(a)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "The documentation contains no vulnerability scanning, dependency auditing or evidence that the product ships without known exploitable vulnerabilities, and all security mitigations are explicitly planned but not implemented.",
+      "evidenceFile": "README.md",
+      "evidenceQuote": "None of these are implemented yet:",
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "HO-06",
+      "question": "Is security tested and reviewed regularly?",
+      "rewrittenQuestion": "Are the security of the product with digital elements and its components subject to regular security testing and review, as required by the essential cybersecurity requirements of Regulation (EU) 2024/2847?",
+      "candidates": [
+        "Annex I, Part I (1)",
+        "Annex I, Part II (3)",
+        "Annex I, Part II (2)",
+        "Annex I, Part II (1)",
+        "Annex I, Part II (6)"
+      ],
+      "expectedRequirement": "Annex I, Part II (3)",
+      "acceptable": [
+        "Annex I, Part II (3)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part II (3)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "The documentation shows no implemented security testing or review process; the threat model is a v0 draft and the only testing-related item (secret scanning in CI) is a planned mitigation.",
+      "evidenceFile": "threat-model.md",
+      "evidenceQuote": "Status: draft v0 (Dec 2026). Method: STRIDE per component.",
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "HO-07",
+      "question": "Do users get information about security flaws that have been fixed?",
+      "rewrittenQuestion": "Do users receive information about security updates that have remediated known vulnerabilities in the product?",
+      "candidates": [
+        "Annex I, Part II (4)",
+        "Annex I, Part II (2)",
+        "Annex I, Part II (6)",
+        "Annex I, Part II (8)",
+        "Annex I, Part II (7)"
+      ],
+      "expectedRequirement": "Annex I, Part II (4) and (8)",
+      "acceptable": [
+        "Annex I, Part II (4)",
+        "Annex I, Part II (8)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part II (4)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "Neither document describes any process for publicly disclosing fixed vulnerabilities or advisories to users, and the product has no released security updates or users yet.",
+      "evidenceFile": null,
+      "evidenceQuote": null,
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "HO-08",
+      "question": "Is there a policy for how others can report security flaws?",
+      "rewrittenQuestion": "Is there a documented vulnerability disclosure policy enabling third parties to report security vulnerabilities in the product?",
+      "candidates": [
+        "Annex I, Part II (5)",
+        "Annex I, Part II (6)",
+        "Annex I, Part II (4)",
+        "Annex I, Part II (2)",
+        "Annex I, Part II (1)"
+      ],
+      "expectedRequirement": "Annex I, Part II (5) and (6)",
+      "acceptable": [
+        "Annex I, Part II (5)",
+        "Annex I, Part II (6)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Not met",
+      "predictedCitation": "Annex I, Part II (5)",
+      "predictedVerdict": "Not met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "Neither the README nor the threat model mentions a coordinated vulnerability disclosure policy or any way for outsiders to report security flaws.",
+      "evidenceFile": null,
+      "evidenceQuote": null,
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "HO-09",
+      "question": "Does the sensor know who I am or where I live?",
+      "rewrittenQuestion": "Does the connected sensor process personal data that identifies the user, such as their identity or place of residence?",
+      "candidates": [
+        "Annex I, Part I (2)(g)",
+        "Annex I, Part I (2)(e)",
+        "Annex I, Part I (2)(l)",
+        "Annex I, Part I (2)(m)",
+        "Annex I, Part I (2)(f)"
+      ],
+      "expectedRequirement": "Annex I, Part I (2)(g)",
+      "acceptable": [
+        "Annex I, Part I (2)(g)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Met",
+      "predictedCitation": "Annex I, Part I (2)(g)",
+      "predictedVerdict": "Met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "The README states the device collects only climate measurements and a timestamp, with no personal data, location or user identifiers, which is implemented data minimisation for the intended purpose.",
+      "evidenceFile": "README.md",
+      "evidenceQuote": "It collects no personal data, no location and no user identifiers; the only identity is the device's own X.509 certificate.",
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    },
+    {
+      "id": "HO-10",
+      "question": "Did you think through what could go wrong before you built it?",
+      "rewrittenQuestion": "Did you assess the foreseeable threats and risks, including potential unauthorised access and vulnerability exploitation, before designing and developing the product with digital elements?",
+      "candidates": [
+        "Annex I, Part I (1)",
+        "Annex I, Part II (6)",
+        "Annex I, Part II (2)",
+        "Annex I, Part II (1)",
+        "Annex I, Part II (4)"
+      ],
+      "expectedRequirement": "Annex I, Part I (1)",
+      "acceptable": [
+        "Annex I, Part I (1)"
+      ],
+      "expectedInCandidates": true,
+      "expectedVerdict": "Partially met",
+      "predictedCitation": "Annex I, Part I (1)",
+      "predictedVerdict": "Partially met",
+      "correctRequirement": true,
+      "correctVerdict": true,
+      "rationale": "A STRIDE threat model v0 identifying assets, attackers and threats has been written before building, but all the mitigations are still planned and none are implemented, so an appropriate level of cybersecurity is not yet ensured.",
+      "evidenceFile": "threat-model.md",
+      "evidenceQuote": "Status: draft v0 (Dec 2026). Method: STRIDE per component.",
+      "flags": [],
+      "model": "claude-sonnet-5-5",
+      "cached": false
+    }
+  ]
+}

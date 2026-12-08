@@ -1,18 +1,21 @@
-// Assessment evaluation against the golden set: requirement accuracy, verdict accuracy,
+// Assessment evaluation against a question set: requirement accuracy, verdict accuracy,
 // a confusion matrix of verdicts and the share of grounded evidence quotes.
-// Usage: npm run eval:assess
+// Usage: npm run eval:assess      (golden set, data/golden-set.md)
+//        npm run eval:holdout     (held-out set, data/held-out-set.md)
+//        tsx src/eval-assess.ts --set <path>
 // The assess step sees only the question, the retrieved candidates and the evidence files;
-// the golden set's expected requirement, verdict, rationale and evidence are used only to score.
+// the set's expected requirement, verdict, rationale and evidence are used only to score.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { ASSESS_MODEL_ID, EVIDENCE_DIR, EVIDENCE_FILES, VERDICTS, assess, loadEvidence } from './assess.js';
 import type { AssessmentFlag } from './assess.js';
 import { connect } from './db.js';
-import { GOLDEN_SET_PATH, localDate, parseGoldenSet } from './golden-set.js';
+import { localDate, parseGoldenSet, setName, setPathFromArgs } from './golden-set.js';
 import { retrieve } from './retrieve.js';
 import { REWRITE_MODEL_ID } from './rewrite.js';
 
 const RESULTS_DIR = 'eval/results';
 const K = 5;
+const SET_PATH = setPathFromArgs();
 
 interface EvalRow {
   id: string;
@@ -57,8 +60,8 @@ function confusionMatrix(rows: EvalRow[]): Record<string, Record<string, number>
 }
 
 async function main(): Promise<void> {
-  const entries = parseGoldenSet(await readFile(GOLDEN_SET_PATH, 'utf8'));
-  if (entries.length === 0) throw new Error(`No questions could be parsed from ${GOLDEN_SET_PATH}`);
+  const entries = parseGoldenSet(await readFile(SET_PATH, 'utf8'));
+  if (entries.length === 0) throw new Error(`No questions could be parsed from ${SET_PATH}`);
   const evidence = await loadEvidence();
 
   const rows: EvalRow[] = [];
@@ -143,18 +146,18 @@ async function main(): Promise<void> {
     VERDICTS.map((e) => [e, ...cols.map((p) => String(matrix[e]![p]))]),
   );
 
-  console.log(`\nQuestions: ${n}; assessed with ${ASSESS_MODEL_ID}; retrieval top ${K} with rewrite (${REWRITE_MODEL_ID})`);
+  console.log(`\nQuestions: ${n} (${SET_PATH}); assessed with ${ASSESS_MODEL_ID}; retrieval top ${K} with rewrite (${REWRITE_MODEL_ID})`);
   const fallbacks = rows.filter((r) => r.model !== null && r.model !== ASSESS_MODEL_ID);
   if (fallbacks.length > 0) console.log(`Answered by a fallback model: ${fallbacks.map((r) => `${r.id} (${r.model})`).join(', ')}`);
   console.log(`From cache: ${rows.filter((r) => r.cached).length}/${n}`);
 
   const date = localDate();
-  const outPath = `${RESULTS_DIR}/assess-${date}.json`;
+  const outPath = `${RESULTS_DIR}/assess-${setName(SET_PATH)}-${date}.json`;
   await mkdir(RESULTS_DIR, { recursive: true });
   const report = {
     date,
     runAt: new Date().toISOString(),
-    goldenSet: GOLDEN_SET_PATH,
+    goldenSet: SET_PATH,
     evidence: EVIDENCE_FILES.map((f) => `${EVIDENCE_DIR}/${f}`),
     model: ASSESS_MODEL_ID,
     retrieval: { k: K, rewrite: { model: REWRITE_MODEL_ID } },
