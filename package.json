@@ -12,7 +12,8 @@
     "eval:rerank": "tsx src/eval-retrieval.ts --rerank",
     "eval:rewrite": "tsx src/eval-retrieval.ts --rewrite",
     "eval:assess": "tsx src/eval-assess.ts",
-    "eval:holdout": "tsx src/eval-assess.ts --set data/held-out-set.md"
+    "eval:holdout": "tsx src/eval-assess.ts --set data/held-out-set.md",
+    "mcp": "tsx src/mcp-server.ts"
   },
   "repository": {
     "type": "git",
@@ -29,8 +30,10 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
     "@huggingface/transformers": "^4.3.2",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "dotenv": "^18.0.10",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
