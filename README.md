@@ -64,6 +64,26 @@ Both errors in the first run came from the product's documentation, not the tool
 
 The first run is kept in git history; the file was overwritten by the second run. When the expected requirement was retrieved, the assessor picked it every time (1.000).
 
+### Held-out test set
+
+The 10 questions in `data/held-out-set.md` were written after the tool had been tuned on the golden set. Their expected answers were committed in 56c05ca, before the first run. Same pipeline and evidence as above; results in `eval/results/assess-held-out-set-2026-12-08.json`.
+
+| Metric | Result |
+|---|---|
+| Verdict correct | 10/10 |
+| Requirement correct | 9/10 (9/9 when retrieved) |
+| Grounded quotes | 7/7 |
+| Baseline: always "Not met" | 8/10 |
+
+HO-04 (Part I (2)(k)) was never retrieved, just like GS-18 (Part I (2)(i)) in the golden set. Both requirements describe consequences rather than a concrete feature.
+
+Limitations:
+
+- Only 10 questions.
+- Several questions are close to plain-language summaries of the requirements, which makes retrieval easier.
+- Only two positive cases (one "Met", one "Partially met"); the rest are "Not met".
+- The labels were set by the same person who wrote the golden set.
+
 ### Limitations
 
 - The 18 questions were written by one person.
@@ -73,7 +93,7 @@ The first run is kept in git history; the file was overwritten by the second run
 - Some grounded quotes are generic. For example, "None of these are implemented yet:" is verbatim, but it does not point to the specific feature.
 - GS-18 is never retrieved in the top 5, so the assessor cannot cite the right requirement for it.
 
-The next step is a held-out test set, written separately and not used for any tuning.
+A held-out test set was added afterwards; see "Held-out test set" above.
 
 ## Security practices
 
@@ -114,6 +134,5 @@ npm run eval:assess      # full pipeline: rewrite, retrieval, assessment
 
 The pipeline works end to end on one product and a small golden set. Next:
 
-1. **Held-out test set.** New questions, written separately, used only for measuring.
-2. **MCP server.** Expose the analyzer as tools that an AI assistant can call.
-3. **Deployment.** Run it as a hosted service instead of only on a local machine.
+1. **MCP server.** Expose the analyzer as tools that an AI assistant can call.
+2. **Deployment.** Run it as a hosted service instead of only on a local machine.
