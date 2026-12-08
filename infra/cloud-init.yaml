@@ -1,0 +1,8 @@
+#cloud-config
+users:
+  - default
+  - name: deploy
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIASD02VKTeRhME5j4IQM8T210Nu2V7hnZQ0WZcwNDr9F cra-vm

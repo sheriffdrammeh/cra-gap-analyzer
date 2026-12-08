@@ -1,0 +1,62 @@
+- name: Harden the server
+  hosts: cra
+  become: true
+
+  tasks:
+    - name: Update the package list and install security updates
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+        upgrade: safe
+
+    - name: Install security tools
+      ansible.builtin.apt:
+        name: [ufw, unattended-upgrades, fail2ban]
+        state: present
+
+    - name: Allow SSH through the firewall (before enabling it)
+      community.general.ufw:
+        rule: allow
+        name: OpenSSH
+
+    - name: Deny all other incoming traffic and enable the firewall
+      community.general.ufw:
+        state: enabled
+        default: deny
+        direction: incoming
+
+    - name: SSH - key only, no root, no passwords
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/99-hardening.conf
+        mode: "0644"
+        content: |
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+          PermitRootLogin no
+          PubkeyAuthentication yes
+          MaxAuthTries 3
+      notify: Restart SSH
+
+    - name: Check the SSH config before restarting (never lock yourself out)
+      ansible.builtin.command: sshd -t
+      changed_when: false
+
+    - name: Turn on automatic security updates
+      ansible.builtin.copy:
+        dest: /etc/apt/apt.conf.d/20auto-upgrades
+        mode: "0644"
+        content: |
+          APT::Periodic::Update-Package-Lists "1";
+          APT::Periodic::Unattended-Upgrade "1";
+
+    - name: Make sure fail2ban is running
+      ansible.builtin.service:
+        name: fail2ban
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restart SSH
+      ansible.builtin.service:
+        name: ssh
+        state: restarted
