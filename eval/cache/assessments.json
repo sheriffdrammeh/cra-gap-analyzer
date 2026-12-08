@@ -7,6 +7,14 @@
     "evidence_quote": "None of these are implemented yet:",
     "model": "claude-sonnet-5-5"
   },
+  "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|0529c6d0ca410318|Does SecureSense meet the CRA requirement about security updates?": {
+    "citation": "Annex I, Part II (7)",
+    "verdict": "Not met",
+    "rationale": "Signed OTA updates with anti-rollback are only planned for phase 3 and nothing is implemented today, so no mechanism for securely distributing security updates exists yet.",
+    "evidence_file": "README.md",
+    "evidence_quote": "None of these are implemented yet:",
+    "model": "claude-sonnet-5-5"
+  },
   "claude-sonnet-5-5|5f9be649c4234e5a|64193858857f1fe3|0c91c56957f54b85|Are security events logged and monitored, and can the user turn that off?": {
     "citation": "Annex I, Part I (2)(l)",
     "verdict": "Not met",
