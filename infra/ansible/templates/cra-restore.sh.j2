@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Managed by Ansible (deploy.yml). Restores the production database from a cra-backup dump.
+#
+# Usage:  sudo cra-restore {{ backup_dir }}/cra-YYYYMMDDTHHMMSSZ.dump
+#
+# REPLACES the current contents of the "cra" database. The app container is stopped during
+# the restore and started again afterwards. The restore runs in one transaction: if it fails,
+# the database is left as it was.
+set -euo pipefail
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+if [[ $# -ne 1 || ! -f $1 ]]; then
+  echo "usage: $0 <backup.dump>   (backups are in {{ backup_dir }})" >&2
+  exit 2
+fi
+dump=$1
+COMPOSE=(docker compose -f {{ (app_dir ~ '/' ~ app_compose_file) | quote }})
+
+read -r -p "This replaces the database with $dump. Type 'restore' to continue: " answer
+[[ $answer == restore ]] || { echo "aborted" >&2; exit 1; }
+
+"${COMPOSE[@]}" stop app
+trap '"${COMPOSE[@]}" start app' EXIT
+
+"${COMPOSE[@]}" exec -T db pg_restore -U cra -d cra --clean --if-exists --no-owner --single-transaction < "$dump"
+echo "restored from $dump"

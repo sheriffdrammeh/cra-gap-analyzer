@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Managed by Ansible (deploy.yml). Daily backup of the production database.
+# Dumps the "cra" database from the db container (pg_dump, custom format) into
+# {{ backup_dir }} and deletes dumps older than {{ backup_retention_days }} days.
+set -euo pipefail
+umask 077
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+BACKUP_DIR={{ backup_dir | quote }}
+COMPOSE=(docker compose -f {{ (app_dir ~ '/' ~ app_compose_file) | quote }})
+
+ts=$(date -u +%Y%m%dT%H%M%SZ)
+tmp="$BACKUP_DIR/.cra-$ts.dump.partial"
+trap 'rm -f "$tmp"' EXIT
+
+"${COMPOSE[@]}" exec -T db pg_dump -U cra -d cra --format=custom > "$tmp"
+mv "$tmp" "$BACKUP_DIR/cra-$ts.dump"
+echo "backup written: $BACKUP_DIR/cra-$ts.dump"
+
+# Only reached after a successful dump, so a failing backup never deletes the old ones.
+find "$BACKUP_DIR" -maxdepth 1 -type f -name 'cra-*.dump' -mtime +{{ backup_retention_days - 1 }} -print -delete

@@ -1,0 +1,34 @@
+# Non-secret settings for deploy.yml. Secrets live in vault.yml (Ansible Vault):
+# vault_postgres_password, vault_anthropic_api_key, vault_assess_token.
+
+# --- Application ---
+app_repo_url: https://github.com/sheriffdrammeh/cra-gap-analyzer.git
+# Full commit hash to deploy. Change it (to a pushed commit) to roll forward or back.
+app_version: 3dd90f44460b289e35208a72248fde05ab1169ba
+app_dir: /opt/cra-gap-analyzer
+app_compose_file: docker-compose.prod.yml
+app_upstream: 127.0.0.1:3000
+# Records the last version that deployed successfully; a different app_version triggers a
+# rebuild plus the ingest and embed steps.
+app_state_dir: /var/lib/cra-gap-analyzer
+
+# --- TLS / nginx ---
+# Only "self_signed" is implemented. A "letsencrypt" mode can be added later.
+tls_mode: self_signed
+tls_common_name: "{{ inventory_hostname }}"
+tls_subject_alt_names:
+  - "DNS:{{ inventory_hostname }}"
+  - "DNS:localhost"
+  - "IP:127.0.0.1"
+  - "IP:{{ ansible_host | default('127.0.0.1') }}"
+tls_dir: /etc/ssl/cra-gap-analyzer
+tls_cert_valid_for: "+825d"
+nginx_server_name: "_"
+nginx_client_max_body_size: 10k
+nginx_hsts_max_age: 31536000
+
+# --- Backups ---
+backup_dir: /var/backups/cra-gap-analyzer
+backup_retention_days: 7
+backup_hour: "3"
+backup_minute: "15"

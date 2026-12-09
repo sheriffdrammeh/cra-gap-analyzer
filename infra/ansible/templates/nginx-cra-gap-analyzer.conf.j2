@@ -1,0 +1,44 @@
+# Managed by Ansible (deploy.yml). Reverse proxy for the CRA gap analyzer HTTP API.
+
+server_tokens off;
+
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name {{ nginx_server_name }};
+
+    return 301 https://$host$request_uri;
+}
+
+server {
+    # Ubuntu 24.04 ships nginx 1.24, which predates the separate "http2 on;" directive.
+    listen 443 ssl http2 default_server;
+    listen [::]:443 ssl http2 default_server;
+    server_name {{ nginx_server_name }};
+
+    ssl_certificate     {{ tls_cert_path }};
+    ssl_certificate_key {{ tls_key_path }};
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    client_max_body_size {{ nginx_client_max_body_size }};
+
+    add_header Strict-Transport-Security "max-age={{ nginx_hsts_max_age }}; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "no-referrer" always;
+
+    location / {
+        proxy_pass http://{{ app_upstream }};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        # Overwrite, never append: the app trusts exactly one proxy hop (nginx).
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # Assessments call an LLM and can take a while.
+        proxy_read_timeout 120s;
+    }
+}

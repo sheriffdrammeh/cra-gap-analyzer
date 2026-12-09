@@ -1,0 +1,323 @@
+# Deploys the CRA gap analyzer to the "cra" hosts (Ubuntu 24.04, already hardened by hardening.yml).
+#
+#   ansible-playbook deploy.yml
+#
+# Settings: group_vars/cra/vars.yml. Secrets: group_vars/cra/vault.yml (Ansible Vault).
+# Idempotent: a second run with the same app_version and secrets reports no changes.
+# Requires the community.docker, community.crypto and community.general collections.
+- name: Deploy the CRA gap analyzer
+  hosts: cra
+  become: true
+
+  vars:
+    compose_path: "{{ app_dir }}/{{ app_compose_file }}"
+    tls_key_path: "{{ tls_dir }}/server.key"
+    tls_csr_path: "{{ tls_dir }}/server.csr"
+    tls_cert_path: "{{ tls_dir }}/server.crt"
+    # Docker's release signing key, as published at https://docs.docker.com/engine/install/ubuntu/
+    docker_gpg_fingerprint: 9DC858229FC7DD38854AE2D88D81803C0EBFCD88
+    docker_arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_facts.architecture] }}"
+
+  pre_tasks:
+    - name: Check the settings
+      ansible.builtin.assert:
+        that:
+          - app_version is match('^[0-9a-f]{40}$')
+          - tls_mode in ['self_signed']
+        fail_msg: >-
+          app_version must be a full 40-character commit hash, and tls_mode must be
+          "self_signed" (the only mode implemented so far).
+        quiet: true
+
+    - name: Check that the vault secrets are set
+      ansible.builtin.assert:
+        that:
+          - vault_postgres_password is defined and vault_postgres_password | length > 0
+          - vault_anthropic_api_key is defined and vault_anthropic_api_key | length > 0
+          - vault_assess_token is defined and vault_assess_token | length > 0
+        fail_msg: vault_postgres_password, vault_anthropic_api_key and vault_assess_token must be set in vault.yml
+        quiet: true
+      no_log: true
+
+  tasks:
+    # ---------------------------------------------------------------- 1. Docker Engine
+    - name: Install base packages
+      ansible.builtin.apt:
+        name: [ca-certificates, curl, gnupg, git, nginx, python3-cryptography]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Remove distribution Docker packages that conflict with Docker CE
+      ansible.builtin.apt:
+        name: [docker.io, docker-doc, docker-compose, docker-compose-v2, podman-docker, containerd, runc]
+        state: absent
+
+    - name: Create the apt keyring directory
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Download Docker's apt signing key
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        dest: /etc/apt/keyrings/docker.asc
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Read the fingerprint of the downloaded key
+      ansible.builtin.command: gpg --show-keys --with-colons /etc/apt/keyrings/docker.asc
+      register: docker_key
+      changed_when: false
+
+    - name: Verify that the key is Docker's release key
+      ansible.builtin.assert:
+        that: ("fpr:::::::::" ~ docker_gpg_fingerprint ~ ":") in docker_key.stdout
+        fail_msg: /etc/apt/keyrings/docker.asc does not have the expected fingerprint {{ docker_gpg_fingerprint }}
+        quiet: true
+
+    - name: Add Docker's apt repository (signed by that key only)
+      ansible.builtin.deb822_repository:
+        name: docker
+        types: deb
+        uris: https://download.docker.com/linux/ubuntu
+        suites: "{{ ansible_facts.distribution_release }}"
+        components: stable
+        architectures: "{{ docker_arch }}"
+        signed_by: /etc/apt/keyrings/docker.asc
+      register: docker_repo
+
+    - name: Install Docker Engine and the compose plugin
+      ansible.builtin.apt:
+        name: [docker-ce, docker-ce-cli, containerd.io, docker-buildx-plugin, docker-compose-plugin]
+        state: present
+        update_cache: "{{ docker_repo.changed }}"
+
+    # The deploy user is deliberately NOT added to the docker group (that is root-equivalent);
+    # every Docker task runs with become.
+    - name: Start Docker and enable it at boot
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    # ---------------------------------------------------------------- 2. Code
+    - name: Check out the pinned commit
+      ansible.builtin.git:
+        repo: "{{ app_repo_url }}"
+        dest: "{{ app_dir }}"
+        version: "{{ app_version }}"
+        # Never overwrite local changes on the server silently: fail instead.
+        force: false
+
+    - name: Create the deploy state directory
+      ansible.builtin.file:
+        path: "{{ app_state_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Read the last successfully deployed version
+      ansible.builtin.slurp:
+        src: "{{ app_state_dir }}/deployed_version"
+      register: deployed_version_file
+      failed_when: false
+
+    - name: Decide whether this version still has to be built and loaded
+      ansible.builtin.set_fact:
+        app_needs_release: >-
+          {{ (deployed_version_file.content | default('') | b64decode | trim) != app_version }}
+
+    # ---------------------------------------------------------------- 3. Secrets
+    - name: Write the .env file from the vault
+      ansible.builtin.template:
+        src: templates/env.j2
+        dest: "{{ app_dir }}/.env"
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
+
+    # ---------------------------------------------------------------- 4. Stack
+    # Builds the image when this app_version has not been deployed successfully yet;
+    # otherwise compose only recreates containers whose configuration (including .env) changed.
+    - name: Start the production stack
+      community.docker.docker_compose_v2:
+        project_src: "{{ app_dir }}"
+        files: ["{{ app_compose_file }}"]
+        build: "{{ 'always' if app_needs_release else 'policy' }}"
+        state: present
+        wait: true
+        # The first start downloads the embedding model before the app reports healthy.
+        wait_timeout: 600
+      no_log: true
+
+    - name: Load CRA Annex I into the database (ingest)
+      community.docker.docker_compose_v2_exec:
+        project_src: "{{ app_dir }}"
+        files: ["{{ app_compose_file }}"]
+        service: app
+        command: node dist/ingest.js
+        tty: false
+      when: app_needs_release
+      no_log: true
+
+    - name: Compute the requirement embeddings (embed)
+      community.docker.docker_compose_v2_exec:
+        project_src: "{{ app_dir }}"
+        files: ["{{ app_compose_file }}"]
+        service: app
+        command: node dist/embed-requirements.js
+        tty: false
+      when: app_needs_release
+      no_log: true
+
+    # ---------------------------------------------------------------- 5. nginx + TLS
+    - name: Create the TLS directory
+      ansible.builtin.file:
+        path: "{{ tls_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Generate the TLS private key
+      community.crypto.openssl_privatekey:
+        path: "{{ tls_key_path }}"
+        type: ECC
+        curve: secp384r1
+        owner: root
+        group: root
+        mode: "0600"
+      when: tls_mode == 'self_signed'
+      notify: Reload nginx
+
+    - name: Create the certificate signing request
+      community.crypto.openssl_csr:
+        path: "{{ tls_csr_path }}"
+        privatekey_path: "{{ tls_key_path }}"
+        common_name: "{{ tls_common_name }}"
+        subject_alt_name: "{{ tls_subject_alt_names }}"
+        owner: root
+        group: root
+        mode: "0600"
+      when: tls_mode == 'self_signed'
+
+    - name: Create the self-signed certificate
+      community.crypto.x509_certificate:
+        path: "{{ tls_cert_path }}"
+        csr_path: "{{ tls_csr_path }}"
+        privatekey_path: "{{ tls_key_path }}"
+        provider: selfsigned
+        selfsigned_not_after: "{{ tls_cert_valid_for }}"
+        owner: root
+        group: root
+        mode: "0644"
+      when: tls_mode == 'self_signed'
+      notify: Reload nginx
+
+    - name: Install the nginx site
+      ansible.builtin.template:
+        src: templates/nginx-cra-gap-analyzer.conf.j2
+        dest: /etc/nginx/sites-available/cra-gap-analyzer.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Enable the nginx site
+      ansible.builtin.file:
+        src: /etc/nginx/sites-available/cra-gap-analyzer.conf
+        dest: /etc/nginx/sites-enabled/cra-gap-analyzer.conf
+        state: link
+      notify: Reload nginx
+
+    - name: Disable the default nginx site
+      ansible.builtin.file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: Reload nginx
+
+    - name: Start nginx and enable it at boot
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+    # ---------------------------------------------------------------- 6. Firewall
+    # Docker publishes ports past ufw, which is why the app binds 127.0.0.1 only and the
+    # database publishes nothing. These two rules are the only new ways in.
+    - name: Allow HTTP and HTTPS through the firewall
+      community.general.ufw:
+        rule: allow
+        port: "{{ item }}"
+        proto: tcp
+      loop: ["80", "443"]
+
+    # ---------------------------------------------------------------- 7. Backups
+    - name: Create the backup directory
+      ansible.builtin.file:
+        path: "{{ backup_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    - name: Install the backup and restore scripts
+      ansible.builtin.template:
+        src: "templates/{{ item }}.sh.j2"
+        dest: "/usr/local/sbin/{{ item }}"
+        owner: root
+        group: root
+        mode: "0750"
+      loop: [cra-backup, cra-restore]
+
+    - name: Schedule the daily backup
+      ansible.builtin.cron:
+        name: cra-gap-analyzer database backup
+        cron_file: cra-gap-analyzer-backup
+        user: root
+        hour: "{{ backup_hour }}"
+        minute: "{{ backup_minute }}"
+        job: /usr/local/sbin/cra-backup 2>&1 | logger -t cra-backup
+
+    # ---------------------------------------------------------------- 8. Health check
+    - name: Apply pending nginx changes (validated first)
+      ansible.builtin.meta: flush_handlers
+
+    - name: Check https://localhost/health
+      ansible.builtin.uri:
+        url: https://localhost/health
+        validate_certs: false
+        status_code: 200
+      register: health
+      until: health.status == 200
+      retries: 24
+      delay: 5
+
+    - name: Record the successfully deployed version
+      ansible.builtin.copy:
+        content: "{{ app_version }}\n"
+        dest: "{{ app_state_dir }}/deployed_version"
+        owner: root
+        group: root
+        mode: "0600"
+
+  handlers:
+    # Handlers run in the order they are listed: the check comes first, and a failing
+    # check stops the play before nginx is reloaded with a broken configuration.
+    - name: Check the nginx configuration
+      ansible.builtin.command: nginx -t
+      changed_when: false
+      listen: Reload nginx
+
+    - name: Reload nginx service
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+      listen: Reload nginx
