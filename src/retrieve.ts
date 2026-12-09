@@ -31,7 +31,10 @@ export interface SearchResult {
   results: RetrievedRequirement[];
 }
 
-async function nearest(client: pg.Client, question: string, limit: number): Promise<RetrievedRequirement[]> {
+/** A single client or a pool: anything that can run a parameterised query. */
+export type Queryable = pg.Client | pg.Pool;
+
+async function nearest(client: Queryable, question: string, limit: number): Promise<RetrievedRequirement[]> {
   const vector = toVectorLiteral(await embedQuery(question));
   const { rows } = await client.query<{ citation: string; body: string; distance: number }>(
     `SELECT citation, body, embedding <=> $1::vector AS distance
@@ -51,7 +54,7 @@ async function nearest(client: pg.Client, question: string, limit: number): Prom
  * is re-ordered by cross-encoder score.
  */
 export async function retrieve(
-  client: pg.Client,
+  client: Queryable,
   question: string,
   k: number,
   options: SearchOptions = {},
@@ -66,7 +69,7 @@ export async function retrieve(
 
 /** Like retrieve(), returning only the requirements. */
 export async function searchRequirements(
-  client: pg.Client,
+  client: Queryable,
   question: string,
   k: number,
   options: SearchOptions = {},

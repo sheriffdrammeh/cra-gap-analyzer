@@ -10,6 +10,7 @@ import type pg from 'pg';
 import * as z from 'zod';
 import { assess, loadEvidence, type EvidenceFile } from './assess.js';
 import { connect } from './db.js';
+import { getRequirement } from './requirements.js';
 import { retrieve } from './retrieve.js';
 
 const SERVER_NAME = 'cra-gap-analyzer';
@@ -177,11 +178,7 @@ function createServer(db: pg.Client): McpServer {
     },
     (args) =>
       runTool('get_requirement', async () => {
-        const { rows } = await db.query<{ citation: string; body: string; source: string }>(
-          'SELECT citation, body, source FROM requirements WHERE citation = $1',
-          [args.citation],
-        );
-        const row = rows[0];
+        const row = await getRequirement(db, args.citation);
         if (!row) {
           return fail(
             `Requirement not found: no requirement has the citation "${args.citation}". ` +

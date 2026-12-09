@@ -130,9 +130,33 @@ npm run eval:assess      # full pipeline: rewrite, retrieval, assessment
 
 `npm run search` also accepts `--rewrite` and `--rerank`. The rewrite and assessment steps need `ANTHROPIC_API_KEY`; their answers are cached in `eval/cache/`.
 
+## MCP server
+
+The analyzer can also be used by an AI assistant, such as Claude Code, as a set of tools. It speaks the Model Context Protocol (MCP) over stdio: the assistant starts the server as a local process and talks to it through standard input and output.
+
+Tools:
+
+- **`search_requirements`** finds the CRA Annex I requirements closest to a question or topic.
+- **`get_requirement`** returns the full text of one requirement by its exact citation.
+- **`assess_product`** judges whether SecureSense meets the requirement a question is about, with a verdict, citation and quote. It calls the Anthropic API, which is paid.
+
+Add it to Claude Code (both paths must be absolute):
+
+```sh
+claude mcp add --transport stdio cra-gap-analyzer -- <absolute path to node_modules/.bin/tsx> <absolute path to src/mcp-server.ts>
+```
+
+Safeguards:
+
+- **Input validation with zod, with limits.** A question is at most 500 characters, `k` is at most 10, a citation is at most 60 characters.
+- **No tool accepts a file path, SQL or a model name.**
+- **Logs go only to stderr.** stdout is reserved for the protocol.
+- **Parameterised SQL.** Tested with a SQL injection payload; the table was unchanged afterwards.
+
+Example: the question "does SecureSense meet the CRA requirement about security updates?" returned **Not met** for Annex I, Part II (7).
+
 ## Project status and next steps
 
 The pipeline works end to end on one product and a small golden set. Next:
 
-1. **MCP server.** Expose the analyzer as tools that an AI assistant can call.
-2. **Deployment.** Run it as a hosted service instead of only on a local machine.
+1. **Deployment.** Run it as a hosted service instead of only on a local machine.

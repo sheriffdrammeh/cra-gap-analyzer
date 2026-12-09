@@ -1,0 +1,42 @@
+# Production stack: docker compose -f docker-compose.prod.yml up -d --build
+# Its own project name keeps its containers and volumes apart from the development stack in
+# docker-compose.yml (which would otherwise share the "db" service and the "pgdata" volume).
+name: cra-gap-analyzer-prod
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cra
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+      POSTGRES_DB: cra
+    # No published ports: only the app container can reach the database.
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cra -d cra"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  app:
+    build: .
+    image: cra-gap-analyzer:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+    ports:
+      # Only reachable from this host; nginx proxies to it.
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - modelcache:/home/node/.cache
+
+volumes:
+  pgdata:
+  modelcache:

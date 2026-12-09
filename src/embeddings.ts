@@ -1,6 +1,10 @@
 // Local sentence embeddings with BGE small (384 dimensions), via transformers.js.
 // The model is downloaded on first use and cached; the pipeline is loaded once per process.
-import { pipeline, type FeatureExtractionPipeline } from '@huggingface/transformers';
+import { env, pipeline, type FeatureExtractionPipeline } from '@huggingface/transformers';
+
+// Where downloaded models are kept. The default is inside node_modules; a container sets
+// MODEL_CACHE_DIR to a writable directory that can be a volume.
+if (process.env.MODEL_CACHE_DIR) env.cacheDir = process.env.MODEL_CACHE_DIR;
 
 export const MODEL_ID = 'Xenova/bge-small-en-v1.5';
 export const DIMENSIONS = 384;

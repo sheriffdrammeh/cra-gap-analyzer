@@ -1,0 +1,10 @@
+# Secrets: never part of the build context.
+.env
+.env.*
+
+node_modules
+dist
+.git
+eval/
+infra/
+*.log
