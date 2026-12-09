@@ -12,6 +12,10 @@ app_upstream: 127.0.0.1:3000
 # rebuild plus the ingest and embed steps.
 app_state_dir: /var/lib/cra-gap-analyzer
 
+# Rows the requirements table must hold after a deploy or restore (CRA Annex I), each with
+# an embedding. deploy.yml and cra-restore fail when the data does not match.
+expected_requirements: 22
+
 # --- TLS / nginx ---
 # Only "self_signed" is implemented. A "letsencrypt" mode can be added later.
 tls_mode: self_signed

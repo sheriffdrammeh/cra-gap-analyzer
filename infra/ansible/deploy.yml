@@ -300,6 +300,38 @@
       retries: 24
       delay: 5
 
+    # A healthy endpoint does not prove the data is right: check the requirements table too.
+    # Read-only (the session's transactions are read-only) and changes nothing. Not no_log:
+    # the output is only two numbers or a psql error, and no secret is passed (psql uses the
+    # container's local socket).
+    - name: Count the requirements and the missing embeddings
+      community.docker.docker_compose_v2_exec:
+        project_src: "{{ app_dir }}"
+        files: ["{{ app_compose_file }}"]
+        service: db
+        command: >-
+          psql -U cra -d cra -X -q -tA -F, -v ON_ERROR_STOP=1
+          -c "SELECT count(*), count(*) FILTER (WHERE embedding IS NULL) FROM requirements"
+        env:
+          PGOPTIONS: -c default_transaction_read_only=on
+        tty: false
+      register: requirement_counts
+      changed_when: false
+
+    - name: Check the requirements data
+      vars:
+        counts: "{{ requirement_counts.stdout | trim | split(',') | map('int') | list }}"
+      ansible.builtin.assert:
+        that:
+          - counts | length == 2
+          - counts[0] == expected_requirements | int
+          - counts[1] == 0
+        fail_msg: >-
+          The requirements table has {{ counts[0] | default('?') }} rows (expected
+          {{ expected_requirements }}) and {{ counts[1] | default('?') }} of them have no
+          embedding (expected 0). psql output: {{ requirement_counts.stdout | trim }}
+        quiet: true
+
     - name: Record the successfully deployed version
       ansible.builtin.copy:
         content: "{{ app_version }}\n"

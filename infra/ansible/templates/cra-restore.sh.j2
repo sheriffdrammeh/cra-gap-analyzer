@@ -23,4 +23,47 @@ read -r -p "This replaces the database with $dump. Type 'restore' to continue: "
 trap '"${COMPOSE[@]}" start app' EXIT
 
 "${COMPOSE[@]}" exec -T db pg_restore -U cra -d cra --clean --if-exists --no-owner --single-transaction < "$dump"
-echo "restored from $dump"
+
+# The restore went through: start the app ourselves, then check that it works.
+trap - EXIT
+"${COMPOSE[@]}" start app
+
+EXPECTED={{ expected_requirements | int }}
+HEALTH_URL=http://127.0.0.1:3000/health
+failed=0
+
+deadline=$((SECONDS + 180))
+status=000
+while (( SECONDS < deadline )); do
+  status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$HEALTH_URL" || true)
+  [[ $status == 200 ]] && break
+  sleep 5
+done
+if [[ $status != 200 ]]; then
+  echo "FAILED: $HEALTH_URL did not return 200 within 180 seconds (last status: $status)" >&2
+  failed=1
+fi
+
+# Read-only query: the session's transactions are read-only.
+if counts=$("${COMPOSE[@]}" exec -T -e PGOPTIONS='-c default_transaction_read_only=on' db \
+    psql -U cra -d cra -X -q -tA -F, -v ON_ERROR_STOP=1 \
+    -c "SELECT count(*), count(*) FILTER (WHERE embedding IS NULL) FROM requirements" 2>&1); then
+  IFS=, read -r rows missing <<< "$counts"
+  if [[ $rows != "$EXPECTED" ]]; then
+    echo "FAILED: the requirements table has $rows rows, expected $EXPECTED" >&2
+    failed=1
+  fi
+  if [[ $missing != 0 ]]; then
+    echo "FAILED: $missing requirements have no embedding" >&2
+    failed=1
+  fi
+else
+  echo "FAILED: could not count the requirements: $counts" >&2
+  failed=1
+fi
+
+if (( failed )); then
+  echo "restore from $dump finished, but the checks above failed" >&2
+  exit 1
+fi
+echo "restored from $dump: app healthy, $rows requirements, all with embeddings"

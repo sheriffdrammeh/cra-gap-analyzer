@@ -9,6 +9,27 @@
         cache_valid_time: 3600
         upgrade: safe
 
+    # Ubuntu creates this file when an update (kernel, libc, ...) only takes effect after a reboot.
+    - name: Check whether the updates need a reboot
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_required
+
+    # Turn it off with: ansible-playbook hardening.yml -e allow_reboot=false
+    - name: Reboot to finish installing the updates
+      ansible.builtin.reboot:
+        reboot_timeout: 600
+      when:
+        - reboot_required.stat.exists
+        - allow_reboot | default(true) | bool
+
+    - name: Report a reboot that is needed but not allowed
+      ansible.builtin.debug:
+        msg: /var/run/reboot-required exists, but allow_reboot is false. Reboot the server yourself.
+      when:
+        - reboot_required.stat.exists
+        - not (allow_reboot | default(true) | bool)
+
     - name: Install security tools
       ansible.builtin.apt:
         name: [ufw, unattended-upgrades, fail2ban]
