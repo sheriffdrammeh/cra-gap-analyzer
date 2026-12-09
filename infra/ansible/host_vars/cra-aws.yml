@@ -1,0 +1,11 @@
+# The AWS EC2 instance created by infra/terraform. After terraform apply, set public_hostname to:
+#   terraform -chdir=infra/terraform output -raw hostname
+# (<ip-with-dashes>.sslip.io resolves to the instance's Elastic IP, so it is also the SSH address.)
+public_hostname: CHANGE-ME.invalid
+ansible_host: "{{ public_hostname }}"
+
+tls_mode: letsencrypt
+nginx_server_name: "{{ public_hostname }}"
+
+# No Anthropic API key on this server: /api/assess is disabled (search and lookup still work).
+enable_assess: false

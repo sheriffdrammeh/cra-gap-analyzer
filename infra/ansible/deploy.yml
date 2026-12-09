@@ -2,7 +2,8 @@
 #
 #   ansible-playbook deploy.yml
 #
-# Settings: group_vars/cra/vars.yml. Secrets: group_vars/cra/vault.yml (Ansible Vault).
+# Settings: group_vars/cra/vars.yml, per host in host_vars/. Secrets: group_vars/cra/vault.yml (Ansible Vault).
+# One host only: ansible-playbook deploy.yml --limit aws
 # Idempotent: a second run with the same app_version and secrets reports no changes.
 # Requires the community.docker, community.crypto and community.general collections.
 - name: Deploy the CRA gap analyzer
@@ -11,9 +12,12 @@
 
   vars:
     compose_path: "{{ app_dir }}/{{ app_compose_file }}"
-    tls_key_path: "{{ tls_dir }}/server.key"
     tls_csr_path: "{{ tls_dir }}/server.csr"
-    tls_cert_path: "{{ tls_dir }}/server.crt"
+    letsencrypt_live_dir: "/etc/letsencrypt/live/{{ public_hostname | default('') }}"
+    tls_key_path: >-
+      {{ letsencrypt_live_dir ~ '/privkey.pem' if tls_mode == 'letsencrypt' else tls_dir ~ '/server.key' }}
+    tls_cert_path: >-
+      {{ letsencrypt_live_dir ~ '/fullchain.pem' if tls_mode == 'letsencrypt' else tls_dir ~ '/server.crt' }}
     # Docker's release signing key, as published at https://docs.docker.com/engine/install/ubuntu/
     docker_gpg_fingerprint: 9DC858229FC7DD38854AE2D88D81803C0EBFCD88
     docker_arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_facts.architecture] }}"
@@ -23,19 +27,35 @@
       ansible.builtin.assert:
         that:
           - app_version is match('^[0-9a-f]{40}$')
-          - tls_mode in ['self_signed']
+          - tls_mode in ['self_signed', 'letsencrypt']
+          - enable_assess | string | lower in ['true', 'false']
         fail_msg: >-
-          app_version must be a full 40-character commit hash, and tls_mode must be
-          "self_signed" (the only mode implemented so far).
+          app_version must be a full 40-character commit hash, tls_mode must be "self_signed"
+          or "letsencrypt", and enable_assess must be true or false.
         quiet: true
+
+    - name: Check the Let's Encrypt settings
+      ansible.builtin.assert:
+        that:
+          - public_hostname is defined
+          - public_hostname is match('^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$')
+        fail_msg: >-
+          tls_mode "letsencrypt" needs public_hostname, the server's public DNS name
+          (e.g. terraform output -raw hostname). Got: {{ public_hostname | default('(unset)') }}
+        quiet: true
+      when: tls_mode == 'letsencrypt'
 
     - name: Check that the vault secrets are set
       ansible.builtin.assert:
         that:
           - vault_postgres_password is defined and vault_postgres_password | length > 0
-          - vault_anthropic_api_key is defined and vault_anthropic_api_key | length > 0
-          - vault_assess_token is defined and vault_assess_token | length > 0
-        fail_msg: vault_postgres_password, vault_anthropic_api_key and vault_assess_token must be set in vault.yml
+          - >-
+            not (enable_assess | bool) or
+            (vault_anthropic_api_key is defined and vault_anthropic_api_key | length > 0 and
+             vault_assess_token is defined and vault_assess_token | length > 0)
+        fail_msg: >-
+          vault_postgres_password must be set in vault.yml, and so must vault_anthropic_api_key
+          and vault_assess_token when enable_assess is true
         quiet: true
       no_log: true
 
@@ -177,7 +197,18 @@
       when: app_needs_release
       no_log: true
 
-    # ---------------------------------------------------------------- 5. nginx + TLS
+    # ---------------------------------------------------------------- 5. Firewall
+    # Docker publishes ports past ufw, which is why the app binds 127.0.0.1 only and the
+    # database publishes nothing. These two rules are the only new ways in. Opened before
+    # nginx is configured: Let's Encrypt's HTTP-01 challenge must reach port 80.
+    - name: Allow HTTP and HTTPS through the firewall
+      community.general.ufw:
+        rule: allow
+        port: "{{ item }}"
+        proto: tcp
+      loop: ["80", "443"]
+
+    # ---------------------------------------------------------------- 6. nginx + TLS
     - name: Create the TLS directory
       ansible.builtin.file:
         path: "{{ tls_dir }}"
@@ -221,6 +252,113 @@
       when: tls_mode == 'self_signed'
       notify: Reload nginx
 
+    # Let's Encrypt: certbot proves control of public_hostname by placing a file under
+    # letsencrypt_webroot, which nginx serves on port 80 at /.well-known/acme-challenge/.
+    - name: Install certbot
+      ansible.builtin.apt:
+        name: certbot
+        state: present
+      when: tls_mode == 'letsencrypt'
+
+    - name: Create the ACME challenge webroot
+      ansible.builtin.file:
+        path: "{{ letsencrypt_webroot }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      when: tls_mode == 'letsencrypt'
+
+    - name: Check for an existing Let's Encrypt certificate
+      ansible.builtin.stat:
+        path: "{{ tls_cert_path }}"
+      register: letsencrypt_cert
+      when: tls_mode == 'letsencrypt'
+
+    # nginx cannot load the HTTPS server before the certificate exists, so the first run
+    # serves HTTP only (the challenge plus the redirect), obtains the certificate, and then
+    # the full site below replaces this configuration.
+    - name: Obtain the first Let's Encrypt certificate
+      when:
+        - tls_mode == 'letsencrypt'
+        - not letsencrypt_cert.stat.exists
+      block:
+        - name: Install an HTTP-only nginx site for the challenge
+          ansible.builtin.template:
+            src: templates/nginx-cra-gap-analyzer.conf.j2
+            dest: /etc/nginx/sites-available/cra-gap-analyzer.conf
+            owner: root
+            group: root
+            mode: "0644"
+          vars:
+            nginx_acme_only: true
+
+        - name: Enable the HTTP-only nginx site
+          ansible.builtin.file:
+            src: /etc/nginx/sites-available/cra-gap-analyzer.conf
+            dest: /etc/nginx/sites-enabled/cra-gap-analyzer.conf
+            state: link
+
+        - name: Disable the default nginx site (it also claims port 80)
+          ansible.builtin.file:
+            path: /etc/nginx/sites-enabled/default
+            state: absent
+
+        - name: Check the HTTP-only nginx configuration
+          ansible.builtin.command: nginx -t
+          changed_when: false
+
+        - name: Load the HTTP-only nginx configuration
+          ansible.builtin.service:
+            name: nginx
+            state: reloaded
+
+        - name: Request the certificate (HTTP-01, webroot)
+          ansible.builtin.command:
+            argv: >-
+              {{
+                ['certbot', 'certonly', '--webroot', '--webroot-path', letsencrypt_webroot,
+                 '--domain', public_hostname, '--cert-name', public_hostname,
+                 '--non-interactive', '--agree-tos', '--key-type', 'ecdsa']
+                + (['--email', letsencrypt_email] if letsencrypt_email | length > 0
+                   else ['--register-unsafely-without-email'])
+                + (['--staging'] if letsencrypt_staging | bool else [])
+              }}
+            creates: "{{ tls_cert_path }}"
+
+    # Renewal: the Ubuntu certbot package runs "certbot renew" twice a day from certbot.timer,
+    # reusing the webroot settings stored with the certificate. A renewed certificate is only
+    # picked up after a reload, which this hook does (after checking the configuration).
+    - name: Create the certbot deploy hook directory
+      ansible.builtin.file:
+        path: /etc/letsencrypt/renewal-hooks/deploy
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      when: tls_mode == 'letsencrypt'
+
+    - name: Install the nginx reload hook for renewed certificates
+      ansible.builtin.copy:
+        dest: /etc/letsencrypt/renewal-hooks/deploy/reload-nginx
+        owner: root
+        group: root
+        mode: "0755"
+        content: |
+          #!/bin/sh
+          # Managed by Ansible (deploy.yml). Run by certbot after it renews a certificate.
+          set -e
+          nginx -t -q
+          systemctl reload nginx
+      when: tls_mode == 'letsencrypt'
+
+    - name: Enable automatic certificate renewal
+      ansible.builtin.systemd_service:
+        name: certbot.timer
+        state: started
+        enabled: true
+      when: tls_mode == 'letsencrypt'
+
     - name: Install the nginx site
       ansible.builtin.template:
         src: templates/nginx-cra-gap-analyzer.conf.j2
@@ -248,16 +386,6 @@
         name: nginx
         state: started
         enabled: true
-
-    # ---------------------------------------------------------------- 6. Firewall
-    # Docker publishes ports past ufw, which is why the app binds 127.0.0.1 only and the
-    # database publishes nothing. These two rules are the only new ways in.
-    - name: Allow HTTP and HTTPS through the firewall
-      community.general.ufw:
-        rule: allow
-        port: "{{ item }}"
-        proto: tcp
-      loop: ["80", "443"]
 
     # ---------------------------------------------------------------- 7. Backups
     - name: Create the backup directory
@@ -299,6 +427,17 @@
       until: health.status == 200
       retries: 24
       delay: 5
+
+    # From the control node, through DNS and the cloud firewall, with certificate validation:
+    # proves the public certificate is in place (the staging CA is not trusted, so skip it then).
+    - name: Check the public URL https://<public_hostname>/health from the control node
+      ansible.builtin.uri:
+        url: "https://{{ public_hostname }}/health"
+        validate_certs: "{{ not (letsencrypt_staging | bool) }}"
+        status_code: 200
+      delegate_to: localhost
+      become: false
+      when: tls_mode == 'letsencrypt'
 
     # A healthy endpoint does not prove the data is right: check the requirements table too.
     # Read-only (the session's transactions are read-only) and changes nothing. Not no_log:

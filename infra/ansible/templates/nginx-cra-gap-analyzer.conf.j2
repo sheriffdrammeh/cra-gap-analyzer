@@ -7,8 +7,21 @@ server {
     listen [::]:80 default_server;
     server_name {{ nginx_server_name }};
 
+{% if tls_mode == 'letsencrypt' %}
+    # Let's Encrypt HTTP-01 challenges (first certificate and renewals).
+    location ^~ /.well-known/acme-challenge/ {
+        root {{ letsencrypt_webroot }};
+        default_type text/plain;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+{% else %}
     return 301 https://$host$request_uri;
+{% endif %}
 }
+{% if not (nginx_acme_only | default(false)) %}
 
 server {
     # Ubuntu 24.04 ships nginx 1.24, which predates the separate "http2 on;" directive.
@@ -42,3 +55,4 @@ server {
         proxy_read_timeout 120s;
     }
 }
+{% endif %}

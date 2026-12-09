@@ -16,9 +16,22 @@ app_state_dir: /var/lib/cra-gap-analyzer
 # an embedding. deploy.yml and cra-restore fail when the data does not match.
 expected_requirements: 22
 
+# When false, .env has no ANTHROPIC_API_KEY and no ASSESS_TOKEN: /api/assess is disabled (404)
+# and the server never holds the API key. The two vault secrets are then not required.
+enable_assess: true
+
 # --- TLS / nginx ---
-# Only "self_signed" is implemented. A "letsencrypt" mode can be added later.
+# "self_signed": a certificate generated on the server (for the local VM).
+# "letsencrypt": a Let's Encrypt certificate for public_hostname (set per host), obtained by
+#   certbot with the HTTP-01 challenge (webroot) and renewed by certbot.timer.
 tls_mode: self_signed
+letsencrypt_webroot: /var/www/letsencrypt
+# Expiry notices go here; empty registers without an email address.
+letsencrypt_email: ""
+# true: use the Let's Encrypt staging CA (untrusted certificates, generous rate limits). To
+# switch to the real CA afterwards, delete the staging certificate on the server first:
+#   sudo certbot delete --cert-name <public_hostname>
+letsencrypt_staging: false
 tls_common_name: "{{ inventory_hostname }}"
 tls_subject_alt_names:
   - "DNS:{{ inventory_hostname }}"
