@@ -104,6 +104,14 @@ A held-out test set was added afterwards; see "Held-out test set" above.
 - **gitleaks pre-commit hook.** Staged changes are scanned for secrets before each commit.
 - **Short-lived API key.** The Anthropic API key used for development is short-lived.
 
+### AWS deployment
+
+- The same Ansible playbooks were also run against an AWS EC2 instance (t4g.small, Graviton) provisioned with Terraform (`infra/terraform`).
+- **TLS.** Let's Encrypt certificate via HTTP-01; renewal tested with `certbot --dry-run`.
+- **Locked down.** SSH open only to one admin IP, IMDSv2 required, encrypted root volume. `/api/assess` is disabled on AWS: there is no Anthropic API key on that server.
+- **Verified, then destroyed.** Idempotent runs and external port checks passed, then the instance was removed with `terraform destroy`. It is not running now.
+- Steps: see [infra/README.md](infra/README.md).
+
 ## Built with AI assistance
 
 - The code was written with Claude Code, from precise prompts.
