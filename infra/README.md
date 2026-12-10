@@ -8,6 +8,8 @@
 
 One `t4g.small` (ARM) instance with Ubuntu 24.04 in `eu-north-1`. It has an encrypted root volume, requires IMDSv2 and has a fixed Elastic IP. SSH is open only to `admin_cidr`; ports 80 and 443 are open to everyone. The server gets a Let's Encrypt certificate for `<ip-with-dashes>.sslip.io`. `/api/assess` is turned off there (`enable_assess: false`), so the server never holds the Anthropic API key.
 
+`hardening.yml` gives this server a 2 GB swap file (`swap_size_mb: 2048`, `vm.swappiness=10`), because a `t4g.small` (the free tier plan) has only 2 GB of RAM; the local VM gets no swap (`swap_size_mb: 0`).
+
 You need AWS credentials in your shell (for example `AWS_PROFILE`), Terraform ≥ 1.6, and the key pair `~/.ssh/cra_vm{,.pub}`.
 
 ### Create

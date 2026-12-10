@@ -76,8 +76,60 @@
         state: started
         enabled: true
 
+    # Swap only where swap_size_mb > 0 (set in host_vars/cra-aws.yml; 0 everywhere else).
+    - name: Create the swap file
+      ansible.builtin.command: fallocate -l {{ swap_size_mb | int }}M /swapfile
+      args:
+        creates: /swapfile
+      register: swapfile_created
+      when: swap_size_mb | int > 0
+
+    - name: Restrict the swap file to root
+      ansible.builtin.file:
+        path: /swapfile
+        owner: root
+        group: root
+        mode: "0600"
+      when: swap_size_mb | int > 0
+
+    - name: Format the new swap file
+      ansible.builtin.command: mkswap /swapfile
+      when:
+        - swap_size_mb | int > 0
+        - swapfile_created is changed
+
+    - name: List the active swap devices
+      ansible.builtin.command: swapon --show=NAME --noheadings
+      register: swap_active
+      changed_when: false
+      when: swap_size_mb | int > 0
+
+    - name: Turn on the swap file
+      ansible.builtin.command: swapon /swapfile
+      when:
+        - swap_size_mb | int > 0
+        - "'/swapfile' not in swap_active.stdout_lines"
+
+    - name: Turn on the swap file at boot
+      ansible.builtin.lineinfile:
+        path: /etc/fstab
+        line: "/swapfile none swap sw 0 0"
+      when: swap_size_mb | int > 0
+
+    - name: Swap only under memory pressure
+      ansible.builtin.copy:
+        dest: /etc/sysctl.d/99-swap.conf
+        mode: "0644"
+        content: |
+          vm.swappiness=10
+      notify: Reload sysctl
+      when: swap_size_mb | int > 0
+
   handlers:
     - name: Restart SSH
       ansible.builtin.service:
         name: ssh
         state: restarted
+
+    - name: Reload sysctl
+      ansible.builtin.command: sysctl --system

@@ -49,3 +49,7 @@ backup_dir: /var/backups/cra-gap-analyzer
 backup_retention_days: 7
 backup_hour: "3"
 backup_minute: "15"
+
+# --- Swap (hardening.yml) ---
+# Size of /swapfile in MB; 0 creates no swap.
+swap_size_mb: 0

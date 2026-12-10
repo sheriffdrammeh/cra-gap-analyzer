@@ -9,3 +9,6 @@ nginx_server_name: "{{ public_hostname }}"
 
 # No Anthropic API key on this server: /api/assess is disabled (search and lookup still work).
 enable_assess: false
+
+# 2 GB swap file (hardening.yml): the t4g.small has only 2 GB of RAM.
+swap_size_mb: 2048
