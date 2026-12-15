@@ -97,8 +97,6 @@ const OUTPUT_SCHEMA = {
   additionalProperties: false,
 } as const;
 
-const PROMPT_HASH = createHash('sha256').update(SYSTEM_PROMPT).digest('hex').slice(0, 16);
-
 type AssessmentCache = Record<string, RawAssessment & { model: string }>;
 
 let client: Anthropic | undefined;
@@ -137,10 +135,17 @@ function hashOf(value: unknown): string {
   return createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
 }
 
-function cacheKey(question: string, candidates: Candidate[], evidence: EvidenceFile[]): string {
+/** Exported for tests; systemPrompt is a parameter only so tests can vary it. */
+export function cacheKey(
+  question: string,
+  candidates: Candidate[],
+  evidence: EvidenceFile[],
+  systemPrompt: string = SYSTEM_PROMPT,
+): string {
+  const promptHash = createHash('sha256').update(systemPrompt).digest('hex').slice(0, 16);
   const evidenceHash = hashOf(evidence.map((f) => [f.name, f.text]));
   const candidatesHash = hashOf(candidates.map((c) => c.citation));
-  return `${ASSESS_MODEL_ID}|${PROMPT_HASH}|${evidenceHash}|${candidatesHash}|${question}`;
+  return `${ASSESS_MODEL_ID}|${promptHash}|${evidenceHash}|${candidatesHash}|${question}`;
 }
 
 /** Read the evidence files the assessment is based on, each labelled with its file name. */
@@ -158,8 +163,8 @@ function buildUserMessage(question: string, candidates: Candidate[], evidence: E
 
 const collapse = (s: string) => s.replace(/\s+/g, ' ').trim();
 
-/** Check the model's answer against the inputs; never trusts the model. */
-function validate(
+/** Check the model's answer against the inputs; never trusts the model. Exported for tests. */
+export function validate(
   raw: RawAssessment,
   candidates: Candidate[],
   evidence: EvidenceFile[],

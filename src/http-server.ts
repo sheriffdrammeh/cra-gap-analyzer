@@ -10,7 +10,9 @@
 // Clients never see stack traces or internal error messages; those are logged server-side with
 // secrets redacted. Tokens, keys and passwords are never logged.
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { realpathSync } from 'node:fs';
 import { createServer, STATUS_CODES } from 'node:http';
+import { pathToFileURL } from 'node:url';
 import rateLimit from '@fastify/rate-limit';
 import Fastify, { type FastifyError, type FastifyReply } from 'fastify';
 import * as z from 'zod';
@@ -18,7 +20,7 @@ import { assess, loadEvidence, type EvidenceFile } from './assess.js';
 import { createPool } from './db.js';
 import { embedQuery } from './embeddings.js';
 import { getRequirement } from './requirements.js';
-import { retrieve } from './retrieve.js';
+import { retrieve, type Queryable } from './retrieve.js';
 
 const HOST = '0.0.0.0';
 const PORT = 3000;
@@ -92,7 +94,16 @@ function parseInput<S extends z.ZodType>(schema: S, data: unknown, reply: Fastif
 
 // ---------- server ----------
 
-async function main(): Promise<void> {
+/** What the routes depend on; tests pass fakes so no database, model or paid API is touched. */
+export interface AppDeps {
+  pool: Queryable;
+  retrieve: typeof retrieve;
+  assess: typeof assess;
+  getEvidence: () => Promise<EvidenceFile[]>;
+}
+
+/** Build the Fastify app with all routes registered; does not listen. */
+export async function buildApp({ pool, retrieve, assess, getEvidence }: AppDeps) {
   const app = Fastify({
     logger: {
       level: process.env.LOG_LEVEL ?? 'info',
@@ -114,19 +125,6 @@ async function main(): Promise<void> {
         handler(req, res);
       }),
   });
-
-  const pool = createPool();
-  pool.on('error', (err) => app.log.error(`idle database connection failed: ${redact(err.message)}`));
-
-  // The evidence is fixed; read it once, on first use (retried if reading fails).
-  let evidence: Promise<EvidenceFile[]> | undefined;
-  const getEvidence = () => {
-    evidence ??= loadEvidence().catch((err: unknown) => {
-      evidence = undefined;
-      throw err;
-    });
-    return evidence;
-  };
 
   // Public routes: 30 requests per minute per IP. Routes can override this in config.rateLimit.
   await app.register(rateLimit, { global: true, max: PUBLIC_RATE_LIMIT, timeWindow: '1 minute' });
@@ -215,6 +213,25 @@ async function main(): Promise<void> {
     app.log.warn(`/api/assess disabled: ${reason}`);
   }
 
+  return app;
+}
+
+async function main(): Promise<void> {
+  const pool = createPool();
+
+  // The evidence is fixed; read it once, on first use (retried if reading fails).
+  let evidence: Promise<EvidenceFile[]> | undefined;
+  const getEvidence = () => {
+    evidence ??= loadEvidence().catch((err: unknown) => {
+      evidence = undefined;
+      throw err;
+    });
+    return evidence;
+  };
+
+  const app = await buildApp({ pool, retrieve, assess, getEvidence });
+  pool.on('error', (err) => app.log.error(`idle database connection failed: ${redact(err.message)}`));
+
   let shuttingDown = false;
   const shutdown = async (signal: string) => {
     if (shuttingDown) return;
@@ -240,11 +257,24 @@ async function main(): Promise<void> {
   await app.listen({ host: HOST, port: PORT });
 }
 
-process.on('unhandledRejection', (err) => {
-  process.stderr.write(`unhandled rejection: ${redact(err instanceof Error ? err.message : String(err))}\n`);
-});
+/** True when this file was started directly (node dist/http-server.js), not imported by a test. */
+function isEntryPoint(): boolean {
+  const script = process.argv[1];
+  if (!script) return false;
+  try {
+    return import.meta.url === pathToFileURL(realpathSync(script)).href;
+  } catch {
+    return false;
+  }
+}
 
-main().catch((err: unknown) => {
-  process.stderr.write(`failed to start: ${redact(err instanceof Error ? err.message : String(err))}\n`);
-  process.exit(1);
-});
+if (isEntryPoint()) {
+  process.on('unhandledRejection', (err) => {
+    process.stderr.write(`unhandled rejection: ${redact(err instanceof Error ? err.message : String(err))}\n`);
+  });
+
+  main().catch((err: unknown) => {
+    process.stderr.write(`failed to start: ${redact(err instanceof Error ? err.message : String(err))}\n`);
+    process.exit(1);
+  });
+}
