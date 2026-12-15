@@ -104,6 +104,18 @@ A held-out test set was added afterwards; see "Held-out test set" above.
 - **gitleaks pre-commit hook.** Staged changes are scanned for secrets before each commit.
 - **Short-lived API key.** The Anthropic API key used for development is short-lived.
 
+### Continuous integration
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and every push to `main`. It has read-only permissions and uses no secrets.
+
+- **Type check and tests.** `npm run build` and `npm test` on Node 22, the same version as the Docker image.
+- **Secret scan.** gitleaks scans the full git history, as a backstop to the pre-commit hook.
+- **Docker build.** The production image must build. Nothing is pushed.
+- **SBOM.** A CycloneDX SBOM of the production dependencies is uploaded as a workflow artifact. The CRA asks for one.
+- **Pinned actions.** Third-party actions are pinned to commit SHAs. Dependabot opens weekly update PRs for npm packages and actions.
+
+Vulnerability reports: see [SECURITY.md](SECURITY.md).
+
 ### AWS deployment
 
 - The same Ansible playbooks were also run against an AWS EC2 instance (t4g.small, Graviton) provisioned with Terraform (`infra/terraform`).
