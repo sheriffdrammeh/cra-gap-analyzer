@@ -109,6 +109,7 @@ A held-out test set was added afterwards; see "Held-out test set" above.
 GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and every push to `main`. It has read-only permissions and uses no secrets.
 
 - **Type check and tests.** `npm run build` and `npm test` on Node 22, the same version as the Docker image.
+- **Web UI build and tests.** The same in `web/`, after `npm ci --ignore-scripts`.
 - **Secret scan.** gitleaks scans the full git history, as a backstop to the pre-commit hook.
 - **Docker build.** The production image must build. Nothing is pushed.
 - **SBOM.** A CycloneDX SBOM of the production dependencies is uploaded as a workflow artifact. The CRA asks for one.
@@ -174,6 +175,29 @@ Safeguards:
 - **Parameterised SQL.** Tested with a SQL injection payload; the table was unchanged afterwards.
 
 Example: the question "does SecureSense meet the CRA requirement about security updates?" returned **Not met** for Annex I, Part II (7).
+
+## Web UI
+
+A small browser interface in `web/` to search CRA requirements and read them, for people who do not use curl or an AI assistant. It is a separate package (Vite, React, TypeScript) with its own lockfile.
+
+- **Read-only.** It calls only the two public routes, `GET /api/search` and `GET /api/requirement`. It never calls `/api/assess` and holds no tokens or keys.
+- **Rank, not score.** Results show their rank (1 to 5). The similarity score is not shown: cosine similarity is not a confidence score.
+- **Plain error messages.** Too many requests (HTTP 429), service unavailable, not found and server errors each get their own message.
+- **Same origin.** In development the Vite server forwards `/api` to the HTTP API on port 3000, so the API needs no CORS settings. The Vite server listens on 127.0.0.1 only.
+
+Run it, with the database set up as in [Run it locally](#run-it-locally), in two terminals:
+
+```sh
+npm run build && npm run start:http   # terminal 1: the HTTP API on port 3000
+
+cd web                                # terminal 2: the web UI
+npm ci --ignore-scripts               # exactly the locked versions, as in CI
+npm run dev                           # open http://127.0.0.1:5173
+```
+
+`npm test` in `web/` runs the UI tests. `fetch` is mocked, so they need neither the API nor a network.
+
+All requests from the dev server reach the API from the same address, so they share one rate limit: 30 requests per minute. The UI is for local use for now: the production setup does not serve `web/dist` yet.
 
 ## Project status and next steps
 

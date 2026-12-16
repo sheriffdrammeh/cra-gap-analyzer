@@ -1,0 +1,211 @@
+/* Plain CSS, no framework. Calm, readable, high contrast; light and dark follow the system. */
+
+:root {
+  color-scheme: light dark;
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --text: #1c1c1e;
+  --muted: #55565b;
+  --border: #d4d4d8;
+  --accent: #1f4fbf;
+  --accent-text: #ffffff;
+  --error-bg: #fdecec;
+  --error-border: #c62828;
+  --focus: #f59e0b;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161618;
+    --surface: #1f1f22;
+    --text: #ececee;
+    --muted: #a8a8b0;
+    --border: #3a3a40;
+    --accent: #7aa2ff;
+    --accent-text: #0b1530;
+    --error-bg: #3a1c1c;
+    --error-border: #ef6b6b;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+
+.app-header h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.75rem;
+}
+
+.app-header p,
+.hint,
+.source {
+  color: var(--muted);
+}
+
+/* ---------- search ---------- */
+
+.search-form {
+  margin: 1.5rem 0;
+}
+
+.search-form label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.search-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.search-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.hint {
+  font-size: 0.9rem;
+  margin: 0.4rem 0 0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- status ---------- */
+
+.status {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.status p {
+  margin: 0;
+}
+
+.status-error {
+  background: var(--error-bg);
+  border-color: var(--error-border);
+}
+
+.status-error button {
+  margin-top: 0.6rem;
+}
+
+/* ---------- results ---------- */
+
+.results h2 {
+  font-size: 1.15rem;
+}
+
+.result-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.result {
+  display: flex;
+  gap: 0.9rem;
+  width: 100%;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.9rem 1rem;
+}
+
+.result:hover {
+  border-color: var(--accent);
+}
+
+.rank {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  font-weight: 700;
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.result-text {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.citation {
+  font-weight: 600;
+}
+
+.preview {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* ---------- detail ---------- */
+
+.detail .back {
+  background: transparent;
+  color: var(--accent);
+  border-color: transparent;
+  padding-left: 0;
+}
+
+.detail h2 {
+  font-size: 1.3rem;
+}
+
+.requirement-body {
+  white-space: pre-line;
+  font-size: 1.05rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+}
