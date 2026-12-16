@@ -101,6 +101,7 @@ A held-out test set was added afterwards; see "Held-out test set" above.
 - **Transactions.** Loading and embedding requirements run inside a transaction, so a failure leaves no half-written data.
 - **Secrets only in `.env`.** `.env` and `.env.*` are ignored by git (except `.env.example`).
 - **Database bound to 127.0.0.1.** The Postgres port is not exposed to the network.
+- **HTTP API bound to 127.0.0.1 by default.** `LISTEN_HOST` sets the listen address. A local run is not reachable from the network. The Docker image sets `LISTEN_HOST=0.0.0.0`, because Docker can only forward a published port to a server listening on the container's network interface. `docker-compose.prod.yml` publishes the port on the host's 127.0.0.1 only, for nginx. Docker-published ports bypass ufw, so that prefix is what keeps the API private.
 - **gitleaks pre-commit hook.** Staged changes are scanned for secrets before each commit.
 - **Short-lived API key.** The Anthropic API key used for development is short-lived.
 

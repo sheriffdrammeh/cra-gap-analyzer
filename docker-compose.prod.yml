@@ -29,7 +29,11 @@ services:
     environment:
       POSTGRES_HOST: db
     ports:
-      # Only reachable from this host; nginx proxies to it.
+      # This is what keeps the API private. Inside the container the server listens on all
+      # interfaces (LISTEN_HOST=0.0.0.0, set in the Dockerfile), so the 127.0.0.1 here is the
+      # only thing that stops it being reachable from the network: the port is published on the
+      # host's loopback only, and nginx proxies to it there. Docker-published ports bypass ufw,
+      # so the firewall does not protect this port; the 127.0.0.1 prefix does. Never drop it.
       - "127.0.0.1:3000:3000"
     depends_on:
       db:
