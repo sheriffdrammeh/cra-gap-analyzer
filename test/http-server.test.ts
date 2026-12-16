@@ -1,7 +1,7 @@
 // HTTP tests with fastify.inject: no port, no database, no embedding model, no Anthropic API.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { assess } from '../src/assess.js';
-import { buildApp, type AppDeps } from '../src/http-server.js';
+import { buildApp, listenHost, type AppDeps } from '../src/http-server.js';
 import type { retrieve } from '../src/retrieve.js';
 
 const TOKEN = 'test-token-0123456789abcdefghijklmnopqrstuvwxyz';
@@ -31,6 +31,10 @@ function fakeDeps(overrides: Partial<AppDeps> = {}): AppDeps {
     ...overrides,
   };
 }
+
+/** retrieve on a database where no requirement has an embedding: always an empty list. */
+const emptyDatabaseRetrieve = () =>
+  vi.fn<typeof retrieve>(async () => ({ query: '', results: [] }) as unknown as Awaited<ReturnType<typeof retrieve>>);
 
 /** No response may carry a stack trace, a source path or an internal error message. */
 function expectNoInternals(body: string): void {
@@ -179,11 +183,69 @@ describe('http server', () => {
     });
   });
 
+  describe('database not ready (no requirement embeddings)', () => {
+    const rebuildWithEmptyDatabase = async () => {
+      await app.close();
+      deps = fakeDeps({ retrieve: emptyDatabaseRetrieve() });
+      app = await buildApp(deps);
+    };
+
+    it('GET /api/search returns 503, not an empty result list', async () => {
+      await rebuildWithEmptyDatabase();
+      const res = await app.inject({ method: 'GET', url: '/api/search?q=encryption' });
+      expect(res.statusCode).toBe(503);
+      // Exact body: no "results" key, no hint about the embed step.
+      expect(res.json()).toEqual({ error: 'Service unavailable' });
+      expect(res.body).not.toMatch(/embed/i);
+      expectNoInternals(res.body);
+    });
+
+    it('POST /api/assess returns 503 and never runs the assessment', async () => {
+      await rebuildWithEmptyDatabase();
+      const res = await assessRequest(`Bearer ${TOKEN}`);
+      expect(res.statusCode).toBe(503);
+      expect(res.json()).toEqual({ error: 'Service unavailable' });
+      expect(res.body).not.toMatch(/embed/i);
+      expectNoInternals(res.body);
+      expect(deps.assess).not.toHaveBeenCalled();
+    });
+  });
+
   it('disables /api/assess (404) when ASSESS_TOKEN is too short', async () => {
     await app.close();
     vi.stubEnv('ASSESS_TOKEN', 'short');
     app = await buildApp(fakeDeps());
     const res = await assessRequest(`Bearer short`);
     expect(res.statusCode).toBe(404);
+  });
+});
+
+// fastify.inject never opens a socket, so the bind address is tested through listenHost,
+// the function main() passes to app.listen.
+describe('listenHost', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('defaults to 127.0.0.1 when LISTEN_HOST is unset', () => {
+    expect(listenHost({})).toBe('127.0.0.1');
+  });
+
+  it('defaults to 127.0.0.1 when LISTEN_HOST is empty or blank', () => {
+    expect(listenHost({ LISTEN_HOST: '' })).toBe('127.0.0.1');
+    expect(listenHost({ LISTEN_HOST: '   ' })).toBe('127.0.0.1');
+  });
+
+  it('uses LISTEN_HOST when it is set', () => {
+    expect(listenHost({ LISTEN_HOST: '0.0.0.0' })).toBe('0.0.0.0');
+  });
+
+  it('ignores HOST, which some shells set to the machine name', () => {
+    expect(listenHost({ HOST: '0.0.0.0' })).toBe('127.0.0.1');
+  });
+
+  it('reads process.env when called without arguments, as main() does', () => {
+    vi.stubEnv('LISTEN_HOST', undefined);
+    expect(listenHost()).toBe('127.0.0.1');
+    vi.stubEnv('LISTEN_HOST', '0.0.0.0');
+    expect(listenHost()).toBe('0.0.0.0');
   });
 });
